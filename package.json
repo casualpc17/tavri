@@ -1,13 +1,12 @@
 {
-  "name": "tavri_v37_work",
+  "name": "tavri",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Сайт-портфолио дизайнера карточек товаров для маркетплейсов",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "playwright test"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": ["дизайн", "карточки товаров", "wildberries", "ozon"],
+  "author": "casualpc17",
   "license": "ISC",
   "devDependencies": {
     "playwright": "^1.66.1",
