@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+<!--
+  og-preview.html — HTML-макет для рендера og:image 1200×630.
+  Открыть в браузере, сделать скриншот области 1200×630,
+  сохранить как assets/images/og-preview.jpg,
+  затем обновить og:image во всех HTML-файлах.
+-->
+<head>
+<meta charset="utf-8">
+<title>OG Preview — рендер для скриншота</title>
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/styles.v40.additions.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+
+  .og-wrap {
+    width: 1200px;
+    height: 630px;
+    background: #171b18;
+    color: #f0eee8;
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Декоративный круг */
+  .og-wrap::before {
+    content: "";
+    position: absolute;
+    width: 520px;
+    height: 520px;
+    border: 1px solid rgba(243,241,235,.14);
+    border-radius: 50%;
+    right: -60px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .og-wrap::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #713e43 0 33%, #78816c 33% 66%, #c6d0a6 66%);
+  }
+
+  .og-left {
+    padding: 56px 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+
+  .og-brand {
+    font-family: 'Golos Text', Arial, sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: .13em;
+    color: #f0eee8;
+  }
+
+  .og-brand span { color: #713e43; }
+
+  .og-descriptor {
+    font-size: 11px;
+    letter-spacing: .18em;
+    color: #aeb3a6;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .og-headline {
+    font-family: 'Golos Text', Arial, sans-serif;
+    font-size: 62px;
+    font-weight: 700;
+    line-height: .97;
+    letter-spacing: -.075em;
+    color: #f0eee8;
+  }
+
+  .og-headline em {
+    font-style: normal;
+    color: #713e43;
+  }
+
+  .og-sub {
+    font-size: 17px;
+    line-height: 1.55;
+    color: #b4b8ac;
+    max-width: 420px;
+  }
+
+  .og-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    letter-spacing: .1em;
+    color: #78816c;
+  }
+
+  .og-meta i {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #713e43;
+    display: block;
+  }
+
+  /* Правая панель с изображением */
+  .og-right {
+    position: relative;
+    overflow: hidden;
+    background: #e4e1d8;
+  }
+
+  .og-right img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 40%;
+    filter: saturate(.92);
+  }
+
+  .og-right::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(270deg, transparent 50%, #171b18 100%);
+  }
+
+  /* Метка на фото */
+  .og-label {
+    position: absolute;
+    bottom: 24px;
+    left: 18px;
+    z-index: 2;
+    font-size: 10px;
+    letter-spacing: .14em;
+    color: #f0eee8;
+    background: rgba(23,27,24,.7);
+    padding: 7px 10px;
+    border: 1px solid rgba(240,238,232,.3);
+  }
+</style>
+</head>
+<body>
+<div class="og-wrap">
+  <div class="og-left">
+    <div>
+      <div class="og-brand">TAVRI<span>.</span></div>
+      <div class="og-descriptor">Дизайн · Визуал · Маркетплейсы</div>
+    </div>
+    <div class="og-headline">
+      Карточки<br>товаров<br><em>и реклама.</em>
+    </div>
+    <div class="og-sub">
+      Дизайн для Wildberries, Ozon и брендов. Работаю по вашим фото.
+    </div>
+    <div class="og-meta">
+      <span>ОТ 6 000 ₽</span>
+      <i></i>
+      <span>3–5 ДНЕЙ</span>
+      <i></i>
+      <span>TELEGRAM @SADNELEGAL69</span>
+    </div>
+  </div>
+  <div class="og-right">
+    <img src="assets/images/concept-serum.webp" alt="">
+    <span class="og-label">ПРЕДМЕТНЫЙ ДИЗАЙН · КОНЦЕПЦИЯ</span>
+  </div>
+</div>
+</body>
+</html>
