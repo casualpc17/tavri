@@ -27,7 +27,16 @@ async function inspectPage(page, label) {
         const clipsY = cs.overflowY !== 'visible' && el.scrollHeight > el.clientHeight + 2;
         return clipsX || clipsY;
       })
-      .map((el) => { const cs = getComputedStyle(el); return { text: el.textContent.trim().slice(0, 60), client: [el.clientWidth, el.clientHeight], scroll: [el.scrollWidth, el.scrollHeight], overflow: [cs.overflowX, cs.overflowY] }; })
+      .map((el) => { const cs = getComputedStyle(el); return { text: el.textContent.trim().slice(0, 60), client: [el.clientWidth, el.clientHeight], scroll: [el.scrollWidth, el.scrollHeight], overflow: [cs.overflowX, cs.overflowY] }; }),
+    smallText: [...document.querySelectorAll('body *')]
+      .filter((el) => {
+        if (el.children.length || !el.textContent.trim()) return false;
+        const cs = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && cs.visibility === 'visible' && Number(cs.opacity) > 0 && parseFloat(cs.fontSize) < 10;
+      })
+      .map((el) => ({ text: el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 48), font: getComputedStyle(el).fontSize, className: String(el.className || '').slice(0, 50) }))
+      .slice(0, 35)
   }));
 
   if (metrics.document > metrics.viewport + 1 || metrics.body > metrics.viewport + 1) {
@@ -38,6 +47,7 @@ async function inspectPage(page, label) {
   else pass(label + ': all images loaded');
   if (metrics.clippedText.length) fail(label + ': clipped text ' + JSON.stringify(metrics.clippedText));
   else pass(label + ': portfolio headings and captions fit');
+  if (metrics.smallText.length) console.log('[SMALL_TEXT] ' + label + ' ' + JSON.stringify(metrics.smallText));
 }
 
 try {
