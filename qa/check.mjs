@@ -11,8 +11,13 @@ const gz   = r => { try { return gzipSync(readFileSync(join(ROOT,r))).length; } 
 
 const html = read('index.html') || '';
 const cssA = read('assets/css/styles.css') || '';
-const cssB = read('assets/css/styles.v40.additions.css') || '';
-const css  = cssA + '\n' + cssB;
+const cssFiles = [
+  'assets/css/styles.v40.additions.css',
+  'assets/css/styles.v41.theme.css',
+  'assets/css/styles.v43.type.css',
+];
+const cssLayers = cssFiles.map(read);
+const css = [cssA, ...cssLayers].filter(Boolean).join('\n');
 const js   = read('assets/js/app.js') || '';
 
 let pass=0, fail=0, warn=0;
@@ -21,7 +26,7 @@ const F=(l,d='')=>{ fail++; console.log('  \u2717 [FAIL] '+l+(d?' => '+d:'')); }
 const W=(l,d='')=>{ warn++; console.log('  \u26a0 [WARN] '+l+(d?' => '+d:'')); };
 
 console.log('\n' + '='.repeat(60));
-console.log('TAVRI v40 — QA CHECK');
+console.log('TAVRI v43 — QA CHECK');
 console.log('='.repeat(60));
 
 // 1. Запрещённые строки
@@ -46,7 +51,7 @@ ex('index_v39.html') ? F('index_v39.html удалён','файл существ�
 // 3. font-size < 10px
 // Проверяем только styles.v40.additions.css (итоговый слой).
 // styles.css содержит мёртвые классы с 5.5–9px, которые перекрыты additions.css.
-const cssNew = read('assets/css/styles.v40.additions.css') || '';
+const cssNew = cssLayers.filter(Boolean).join('\n');
 const fsPxNew = [...cssNew.matchAll(/font-size:\s*([\d.]+)px/g)].map(m=>parseFloat(m[1]));
 const bad10new = fsPxNew.filter(s=>s<10);
 bad10new.length
@@ -179,7 +184,7 @@ forbImp>0 ? F('!important вне prefers-reduced-motion: '+forbImp) : P(`!import
 ].forEach(([a,l]) => html.includes(a) ? P(l) : F(l, `не найдено: ${a}`));
 
 // 19. Обязательные файлы
-['privacy.html','robots.txt','sitemap.xml','404.html','assets/js/app.js','assets/css/styles.v40.additions.css']
+['privacy.html','robots.txt','sitemap.xml','404.html','assets/js/app.js',...cssFiles]
   .forEach(f => ex(f) ? P(f+' существует') : F(f+' отсутствует'));
 
 // 20. Google Fonts
@@ -209,6 +214,18 @@ serviceCards===8 ? P('Секция услуг: 8 карточек') : W('Сек�
 // 23. Script подключает app.js (не main.js)
 html.includes('app.js') ? P('Script: app.js подключён') : F('Script: app.js не найден');
 html.includes('main.js') ? W('Script: main.js всё ещё подключён') : P('Script: main.js не подключён');
+
+// 24. Все страницы используют одну актуальную визуальную систему
+for (const page of ['index.html','cards-wb.html','infografika-ozon.html']) {
+  const source = read(page) || '';
+  const missingLayers = cssFiles.filter(file => !source.includes(file));
+  missingLayers.length
+    ? F(page + ': отсутствуют актуальные CSS-слои', missingLayers.join(', '))
+    : P(page + ': все актуальные CSS-слои подключены');
+  source.includes('name="color-scheme" content="dark"')
+    ? P(page + ': color-scheme dark')
+    : F(page + ': color-scheme должен быть dark');
+}
 
 console.log('='.repeat(60));
 console.log(`  PASS: ${pass}  FAIL: ${fail}  WARN: ${warn}`);
