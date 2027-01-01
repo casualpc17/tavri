@@ -316,6 +316,11 @@
     const telegramWindow = window.open('about:blank', '_blank');
     if (telegramWindow) telegramWindow.opener = null;
 
+    const restoreSubmit = () => {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Открыть Telegram и подготовить сообщение';
+    };
+
     copyToClipboard(lastMessage, () => {
       if (telegramWindow) {
         telegramWindow.location.href = telegramUrl;
@@ -324,25 +329,13 @@
         setStatus('Текст заявки скопирован. Откройте @sadnelegal69 в Telegram и вставьте сообщение.', false);
       }
       if (copyBtn) copyBtn.hidden = false;
+      restoreSubmit();
     }, () => {
       telegramWindow?.close();
       setStatus('Не удалось скопировать автоматически. Откройте Telegram и скопируйте текст заявки вручную.', true);
       if (copyBtn) copyBtn.hidden = false;
+      restoreSubmit();
     });
-
-    /* Сброс формы через 5 секунд */
-    setTimeout(() => {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Открыть Telegram и подготовить сообщение';
-      clearStatus();
-      briefForm.reset();
-      if (briefArea && counterEl) {
-        counterEl.textContent = '0 / 3000';
-        counterEl.classList.remove('form-counter--warn');
-      }
-      if (copyBtn) copyBtn.hidden = true;
-      lastMessage = '';
-    }, 5000);
   });
 
 })();
