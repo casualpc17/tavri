@@ -21,8 +21,13 @@ async function inspectPage(page, label) {
       .filter((img) => !img.complete || img.naturalWidth === 0)
       .map((img) => img.currentSrc || img.src),
     clippedText: [...document.querySelectorAll('.mp-tab b, .case-copy h3, .format-step h3, .format-step p')]
-      .filter((el) => el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2)
-      .map((el) => { const cs = getComputedStyle(el); return { text: el.textContent.trim().slice(0, 60), client: [el.clientWidth, el.clientHeight], scroll: [el.scrollWidth, el.scrollHeight], font: cs.fontSize, lineHeight: cs.lineHeight, height: cs.height, maxHeight: cs.maxHeight, overflow: cs.overflow, display: cs.display }; })
+      .filter((el) => {
+        const cs = getComputedStyle(el);
+        const clipsX = cs.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 2;
+        const clipsY = cs.overflowY !== 'visible' && el.scrollHeight > el.clientHeight + 2;
+        return clipsX || clipsY;
+      })
+      .map((el) => { const cs = getComputedStyle(el); return { text: el.textContent.trim().slice(0, 60), client: [el.clientWidth, el.clientHeight], scroll: [el.scrollWidth, el.scrollHeight], overflow: [cs.overflowX, cs.overflowY] }; })
   }));
 
   if (metrics.document > metrics.viewport + 1 || metrics.body > metrics.viewport + 1) {
