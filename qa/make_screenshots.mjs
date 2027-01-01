@@ -83,6 +83,27 @@ try {
   if (before === after) fail('next arrow did not change slide');
   else pass('product slider arrows work');
 
+  for (const item of [
+    { label: 'NEXUS ORBIT', src: 'case-identity-1.jpg' },
+    { label: 'ХЛЕБ', src: 'case-identity-2.jpg' },
+    { label: 'КВАДРАТ', src: 'case-identity-3.jpg' }
+  ]) {
+    const tab = desktop.locator('.identity-tab').filter({ hasText: item.label });
+    await tab.click();
+    await desktop.waitForTimeout(250);
+    const selected = await tab.getAttribute('aria-selected');
+    const src = await desktop.locator('#identity-slide').getAttribute('src');
+    if (selected !== 'true' || !src?.includes(item.src)) fail('wrong identity slide for ' + item.label + ': ' + src);
+    else pass('identity tab works: ' + item.label);
+  }
+  await desktop.evaluate(() => {
+    const target = document.querySelector('.case-identity');
+    window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 96, behavior: 'instant' });
+  });
+  await desktop.waitForTimeout(200);
+  await desktop.screenshot({ path: path.join(outDir, 'identity-desktop.png'), fullPage: false });
+  pass('desktop identity screenshot captured');
+
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 1,
@@ -111,6 +132,14 @@ try {
     if (opened !== 'true' || closed !== 'false') fail('mobile menu open/close failed');
     else pass('mobile menu opens and closes with Escape');
   } else fail('mobile menu button missing');
+
+  await mobile.evaluate(() => {
+    const target = document.querySelector('.case-identity');
+    window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 82, behavior: 'instant' });
+  });
+  await mobile.waitForTimeout(200);
+  await mobile.screenshot({ path: path.join(outDir, 'identity-mobile.png'), fullPage: false });
+  pass('mobile identity screenshot captured');
 
   // Run the same responsive checks on every secondary public page.
   for (const route of ['cards-wb.html', 'infografika-ozon.html', 'privacy.html', '404.html']) {
