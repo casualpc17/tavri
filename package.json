@@ -3,9 +3,15 @@
   "version": "1.0.0",
   "description": "Сайт-портфолио дизайнера карточек товаров для маркетплейсов",
   "scripts": {
-    "test": "playwright test"
+    "test": "node qa/check.mjs",
+    "test:e2e": "playwright test"
   },
-  "keywords": ["дизайн", "карточки товаров", "wildberries", "ozon"],
+  "keywords": [
+    "дизайн",
+    "карточки товаров",
+    "wildberries",
+    "ozon"
+  ],
   "author": "casualpc17",
   "license": "ISC",
   "devDependencies": {
