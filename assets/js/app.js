@@ -66,14 +66,16 @@
 
   if (mpSlide && mpSlides.length) {
     let mpCurrent = 0;
+    let mpSwitchTimer = 0;
 
     const mpGoTo = (idx, animate = true) => {
       mpCurrent = (idx + mpSlides.length) % mpSlides.length;
       const s = mpSlides[mpCurrent];
       const num = String(mpCurrent + 1).padStart(2, '0');
 
+      if (mpSwitchTimer) clearTimeout(mpSwitchTimer);
       if (animate && mpStage) mpStage.classList.add('switching');
-      setTimeout(() => {
+      mpSwitchTimer = setTimeout(() => {
         mpSlide.src = s.src;
         mpSlide.alt = s.alt;
         if (mpCounter) mpCounter.textContent = num + ' / ' + String(mpSlides.length).padStart(2, '0');
@@ -122,6 +124,7 @@
 
   if (slide && tabs.length) {
     let current = 0;
+    let identitySwitchTimer = 0;
 
     const switchTo = (idx, animate = true) => {
       const tab = tabs[idx];
@@ -133,9 +136,10 @@
       const text = tab.dataset.text;
       const num  = String(idx + 1).padStart(2, '0');
 
+      if (identitySwitchTimer) clearTimeout(identitySwitchTimer);
       if (animate && stage) stage.classList.add('switching');
 
-      setTimeout(() => {
+      identitySwitchTimer = setTimeout(() => {
         slide.src = img;
         slide.alt = alt;
         if (counter) counter.textContent = num + ' / ' + String(tabs.length).padStart(2, '0');
