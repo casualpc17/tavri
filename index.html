@@ -55,7 +55,6 @@
       "description": "Айдентика, упаковка, продуктовые визуалы, рекламные и цифровые материалы для брендов.",
       "url": "https://{{DOMAIN}}/",
       "areaServed": "RU",
-      "priceRange": "от 6 000 ₽",
       "sameAs": ["https://t.me/sadnelegal69"],
       "contactPoint": {
         "@type": "ContactPoint",
@@ -323,8 +322,6 @@
       </div>
     </article>
 
-    <!-- OWNER: OD-06 — шаблон реального кейса, заполнить и убрать template-обёртку -->
-    <template id="real-case-template"></template>
   </section>
 
   <!-- ФОРМАТ КАРТОЧКИ -->
@@ -337,46 +334,43 @@
         </div>
         <p>Карточка для маркетплейса — это не одно фото, а последовательность слайдов. Ниже — типовая структура серии на примере тех же концепций.</p>
       </div>
-      <div class="format-grid">
-        <figure class="format-slide format-slide--cover">
-          <img src="assets/images/concept-serum.webp" alt="Пример обложки: флакон сыворотки на тёмном фоне с текстовым блоком преимущества" loading="lazy">
-          <span class="format-kicker">01 · ОБЛОЖКА</span>
-          <span class="format-badge">ГЛАВНОЕ ПРЕИМУЩЕСТВО</span>
-          <figcaption>
-            <strong>Товар и одно преимущество</strong>
-            <span>Крупный кадр, минимум текста, различимо в ленте поиска</span>
-          </figcaption>
-        </figure>
-        <figure class="format-slide format-slide--info">
-          <img src="assets/images/concept-audio.webp" alt="Пример продуктового слайда: наушники, зарядный кейс, кабель и подписи с характеристиками" loading="lazy">
-          <span class="format-kicker">02 · ИНФОГРАФИКА</span>
-          <span class="callout callout--one"><i></i><b>Деталь 01</b></span>
-          <span class="callout callout--two"><i></i><b>Деталь 02</b></span>
-          <figcaption>
-            <strong>Выноски к деталям</strong>
-            <span>Точки внимания читываются за секунды</span>
-          </figcaption>
-        </figure>
-        <figure class="format-slide format-slide--crop">
-          <img src="assets/images/concept-backpack.webp" alt="Пример слайда с деталью: крупный кроп рюкзака" loading="lazy">
-          <span class="format-kicker">03 · ДЕТАЛЬ</span>
-          <figcaption>
-            <strong>Крупный план элемента</strong>
-            <span>Фурнитура, фактура, конструкция — без слов</span>
-          </figcaption>
-        </figure>
-        <figure class="format-slide format-slide--facts">
-          <span class="format-kicker format-kicker--dark">04 · ХАРАКТЕРИСТИКИ</span>
-          <div class="format-facts">
-            <div><b>Состав / материалы</b><span>данные бренда</span></div>
-            <div><b>Объём / размер</b><span>данные бренда</span></div>
-            <div><b>Применение</b><span>данные бренда</span></div>
+      <div class="format-grid format-grid--steps">
+        <article class="format-step">
+          <span class="format-step__number">01</span>
+          <div class="format-step__body">
+            <span class="format-kicker">ОБЛОЖКА</span>
+            <h3>Сначала — сам продукт.</h3>
+            <p>Главный ракурс, ясный силуэт и одно ключевое сообщение. Товар должен быть понятен ещё до чтения подробностей.</p>
           </div>
-          <figcaption>
-            <strong>Только подтверждённые факты</strong>
-            <span>Поля заполняются после получения материалов</span>
-          </figcaption>
-        </figure>
+          <span class="format-step__meta">ПЕРВОЕ ВПЕЧАТЛЕНИЕ</span>
+        </article>
+        <article class="format-step">
+          <span class="format-step__number">02</span>
+          <div class="format-step__body">
+            <span class="format-kicker">ПРЕИМУЩЕСТВА</span>
+            <h3>Показываем важное.</h3>
+            <p>Ключевые свойства и отличия раскладываются по понятным смысловым блокам — без перегруза и неподтверждённых обещаний.</p>
+          </div>
+          <span class="format-step__meta">АРГУМЕНТЫ В ПОРЯДКЕ</span>
+        </article>
+        <article class="format-step">
+          <span class="format-step__number">03</span>
+          <div class="format-step__body">
+            <span class="format-kicker">ДЕТАЛИ</span>
+            <h3>Подтверждаем качество.</h3>
+            <p>Крупные планы, материалы, конструкция и комплектация. Каждый кадр отвечает на конкретный вопрос покупателя.</p>
+          </div>
+          <span class="format-step__meta">ФАКТЫ ВМЕСТО ДЕКОРА</span>
+        </article>
+        <article class="format-step">
+          <span class="format-step__number">04</span>
+          <div class="format-step__body">
+            <span class="format-kicker">СИСТЕМА</span>
+            <h3>Собираем серию.</h3>
+            <p>Единая типографика, сетка и логика подачи связывают все слайды в последовательный рассказ о продукте.</p>
+          </div>
+          <span class="format-step__meta">ЦЕЛЬНАЯ ПОДАЧА</span>
+        </article>
       </div>
       <p class="format-note">Состав серии подбирается под товар и площадку: количество слайдов, порядок и объём текста меняются под задачу. Демонстрационные поля не содержат заявлений о характеристиках.</p>
     </div>
