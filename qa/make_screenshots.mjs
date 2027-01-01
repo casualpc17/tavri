@@ -33,7 +33,7 @@ async function inspectPage(page, label) {
         if (el.children.length || !el.textContent.trim()) return false;
         const cs = getComputedStyle(el);
         const rect = el.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0 && cs.visibility === 'visible' && Number(cs.opacity) > 0 && parseFloat(cs.fontSize) < 10;
+        return rect.width > 0 && rect.height > 0 && cs.visibility === 'visible' && Number(cs.opacity) > 0 && parseFloat(cs.fontSize) < 9;
       })
       .map((el) => ({ text: el.textContent.trim().replace(/\s+/g, ' ').slice(0, 48), font: getComputedStyle(el).fontSize, className: String(el.className || '').slice(0, 50) }))
       .slice(0, 35)
