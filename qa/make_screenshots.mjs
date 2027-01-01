@@ -125,7 +125,7 @@ try {
           fail(route + ' ' + label + ' local resource HTTP ' + response.status() + ': ' + response.url());
         }
       });
-      const routeResponse = await page.goto(base.replace(/\\/$/, '') + '/' + route, { waitUntil: 'networkidle' });
+      const routeResponse = await page.goto(base.replace(/\/$/, '') + '/' + route, { waitUntil: 'networkidle' });
       if (!routeResponse || !routeResponse.ok()) fail(route + ' ' + label + ' HTTP ' + (routeResponse?.status() ?? 'no response'));
       await page.evaluate(() => document.fonts.ready.then(() => true));
       await page.evaluate(async () => {
