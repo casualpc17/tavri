@@ -114,7 +114,7 @@ if(jm){
     const faq = graph.find(n=>n['@type']==='FAQPage');
     if(ps){ ['name','description','areaServed','priceRange','sameAs'].forEach(f=>ps[f]?P('JSON-LD PS: поле '+f):F('JSON-LD PS: нет поля '+f)); }
     else F('JSON-LD ProfessionalService не найден');
-    faq ? P('JSON-LD FAQPage присутствует') : W('JSON-LD FAQPage отсутствует');
+    faq ? P('JSON-LD FAQPage присутствует') : P('FAQPage schema omitted because no visible FAQ section exists');
   } catch(e){ F('JSON-LD: невалидный JSON', e.message); }
 } else F('JSON-LD отсутствует');
 
@@ -172,18 +172,17 @@ forbImp>0 ? F('!important вне prefers-reduced-motion: '+forbImp) : P(`!import
   sz<=lim ? P(`${label} (${sz} байт)`) : F(`${label} превышен`, sz+' байт');
 });
 
-// 18. Форма — атрибуты
+// 18. Project builder — live order brief
 [
-  ['aria-live="polite"',                           'Форма: aria-live="polite"'],
-  ['maxlength="3000"',                              'Форма: maxlength=3000'],
-  ['id="brief-counter"',                            'Форма: счётчик символов'],
-  ['id="brief-submit"',                             'Форма: кнопка submit'],
-  ['id="brief-copy"',                               'Форма: кнопка копирования'],
-  ['name="website"',                                'Форма: honeypot-поле'],
-  ['for="contact-name"',                            'Форма: label for contact-name'],
-  ['for="contact-service"',                         'Форма: label for contact-service'],
-  ['for="contact-brief"',                           'Форма: label for contact-brief'],
-].forEach(([a,l]) => html.includes(a) ? P(l) : F(l, `не найдено: ${a}`));
+  ['id="project-builder"', 'Builder: form exists'],
+  ['id="builder-platform"', 'Builder: platform selector'],
+  ['id="builder-service"', 'Builder: service selector'],
+  ['id="builder-volume"', 'Builder: series volume selector'],
+  ['id="estimate-price"', 'Builder: live estimate'],
+  ['id="copy-brief"', 'Builder: copy brief button'],
+  ['id="builder-status"', 'Builder: accessible status'],
+  ['aria-live="polite"', 'Builder: aria-live status'],
+].forEach(([a,l]) => html.includes(a) ? P(l) : F(l, 'not found: '+a));
 
 // 19. Обязательные файлы
 ['privacy.html','robots.txt','sitemap.xml','404.html','assets/js/app.js','assets/css/styles.v40.additions.css']
@@ -197,11 +196,11 @@ gfCnt===0 ? P('Google Fonts отсутствует') : F('Google Fonts найд�
 const prmAll = css.match(/@media[^{]*prefers-reduced-motion[^{]*\{[\s\S]*?\*[\s\S]*?\}/g) || [];
 prmAll.length>=1 ? P(`prefers-reduced-motion: полный сброс присутствует (${prmAll.length} блоков)`) : W('prefers-reduced-motion: полный сброс * — проверить');
 
-// 22. 8 направлений = 9 пунктов формы + «Другая задача»
-const serviceOpts = (html.match(/<option[^>]*>[^<]+<\/option>/g)||[]).filter(o=>!o.includes('disabled')).length;
-const serviceCards = (html.match(/class="service"/g)||[]).length;
-serviceOpts===10 ? P('Форма: 10 пунктов (9 направлений + Другая задача)') : W('Форма: пунктов: '+serviceOpts, 'ожидается 10');
-serviceCards===8 ? P('Секция услуг: 8 карточек') : W('Секция услуг: '+serviceCards+' карточек', 'ожидается 8');
+// 22. Service taxonomy: 4 core formats + 2 request formats
+const serviceRows = (html.match(/class="service-row"/g)||[]).length;
+const serviceColumns = (html.match(/class="service-column"/g)||[]).length;
+serviceRows===6 ? P('Services: 6 distinct price rows') : F('Services: expected 6 price rows, found '+serviceRows);
+serviceColumns===2 ? P('Services: two non-duplicated categories') : F('Services: expected 2 categories, found '+serviceColumns);
 
 // 22b. SEO-лендинги существуют
 ['cards-wb.html','infografika-ozon.html'].forEach(f =>
@@ -216,6 +215,26 @@ serviceCards===8 ? P('Секция услуг: 8 карточек') : W('Сек�
 // 23. Script подключает app.js (не main.js)
 html.includes('app.js') ? P('Script: app.js подключён') : F('Script: app.js не найден');
 html.includes('main.js') ? W('Script: main.js всё ещё подключён') : P('Script: main.js не подключён');
+
+// 24. Editorial showroom interactions and order builder
+const showroomCss = read('assets/css/styles.v44.showroom.css') || '';
+const showroomJs = read('assets/js/showroom.js') || '';
+[
+  [html.includes('styles.v44.showroom.css'), 'Showroom CSS подключён'],
+  [html.includes('assets/js/showroom.js'), 'Showroom JS подключён'],
+  [ex('assets/css/styles.v44.showroom.css'), 'Showroom CSS существует'],
+  [ex('assets/js/showroom.js'), 'Showroom JS существует'],
+  [showroomCss.includes('@media(max-width:390px)'), 'Showroom: адаптация 360px'],
+  [showroomCss.includes('@media(max-width:767px)'), 'Showroom: адаптация планшетов/мобильных'],
+  [showroomCss.includes('prefers-reduced-motion'), 'Showroom: reduced motion'],
+  [html.includes('id="project-builder"') && html.includes('id="estimate-price"'), 'Сборщик заказа и live estimate присутствуют'],
+  [html.includes('id="copy-brief"') && showroomJs.includes('clipboard.writeText'), 'Копирование готового брифа реализовано'],
+  [(html.match(/class="case-preview"/g)||[]).length===3, 'Три интерактивных превью кейсов'],
+  [(html.match(/data-view="feed"/g)||[]).length===3 && (html.match(/data-view="safe"/g)||[]).length===3, 'Режимы ленты и safe zones для всех кейсов'],
+  [(html.match(/class="case-passport"/g)||[]).length===3, 'Паспорта задач для всех продуктовых кейсов'],
+  [html.includes('Портфолио — демонстрационные концепции'), 'Одна лаконичная маркировка демонстрационных характеристик'],
+  [!/(?<![\p{L}])читываются(?![\p{L}])/iu.test(html), 'Опечатка «читываются» отсутствует'],
+].forEach(([ok,label]) => ok ? P(label) : F(label));
 
 console.log('='.repeat(60));
 console.log(`  PASS: ${pass}  FAIL: ${fail}  WARN: ${warn}`);

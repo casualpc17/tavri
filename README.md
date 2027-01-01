@@ -24,22 +24,24 @@ npm test
 
 ## Cloudflare Workers Builds
 
-Для этого репозитория сборка выполняется внутри npm scripts `preview` и `deploy`. Поэтому не задавайте отдельный Build command: иначе сборка запустится дважды.
+Для CI используйте стандартную двухэтапную схему Cloudflare: сначала Build command создаёт `dist/`, затем Preview или Deploy запускает Wrangler. Не дублируйте сборку внутри Preview/Deploy-команд.
 
 В **Workers & Pages → tavri → Settings → Build** задайте:
 
 | Поле | Значение |
 |---|---|
 | Root directory | `/` |
-| Build command | оставить пустым |
-| Preview command | `npm run preview` |
-| Deploy command | `npm run deploy` |
+| Build command | `npm run build` |
+| Preview command | `npx --yes wrangler@4.177.0 preview` |
+| Deploy command | `npx --yes wrangler@4.177.0 deploy` |
 
-Обе npm-команды сначала выполняют `npm run build`, создавая безопасный каталог `dist/`, и только затем запускают Wrangler **4.177.0** (версия закреплена прямо в командах, чтобы CI не скачивал произвольный latest). Не заменяйте их на `npx wrangler preview` или `npx wrangler deploy`: эти прямые команды пропускают сборку и приводят к ошибке отсутствующего `dist/`.
+Так Cloudflare гарантированно создаёт `dist/` до вызова Wrangler. Версия Wrangler закреплена в Preview/Deploy-командах; не заменяйте её на произвольный latest. Локальные npm scripts `preview` и `deploy` по-прежнему самостоятельно выполняют сборку перед запуском Wrangler.
 
 Не соглашайтесь на автоматическую конфигурацию Wrangler с `Output Directory: .`. Единственный каталог статических файлов для Worker — `./dist`, как указано в `wrangler.jsonc`.
 
-Перед включением production deployment проверьте Preview и убедитесь, что он отдаёт главную страницу, оба SEO-лендинга, изображения, CSS/JS и 404. Настройка CI в Cloudflare хранится отдельно от репозитория; изменение `wrangler.jsonc` не меняет команды Workers Builds.
+После сохранения настроек повторно запустите Preview и проверьте главную страницу, оба SEO-лендинга, изображения, CSS/JS и 404. Production Deploy не запускайте до проверки Preview и согласования владельца.
+
+Настройки CI в Cloudflare хранятся отдельно от репозитория; изменение `wrangler.jsonc` или README не меняет команды Workers Builds.
 
 ## Безопасность публикации
 

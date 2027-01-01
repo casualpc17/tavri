@@ -3,38 +3,37 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const html = readFileSync(join(ROOT,'index.html'),'utf8');
+const read = path => readFileSync(join(ROOT, path), 'utf8');
+const html = read('index.html');
 
 const jm = html.match(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/);
-const d = JSON.parse(jm[1].trim());
-const faq = d['@graph'].find(n=>n['@type']==='FAQPage');
+if (!jm) throw new Error('JSON-LD block is missing');
+const data = JSON.parse(jm[1].trim());
+const nodes = Array.isArray(data['@graph']) ? data['@graph'] : [data];
+const faq = nodes.find(node => node['@type'] === 'FAQPage');
 
-const jsonQ = faq.mainEntity.map(q=>q.name);
-const htmlQ = [...html.matchAll(/<summary>([^<]+)<\/summary>/g)].map(m=>m[1]);
-
-console.log('JSON-LD вопросов:', jsonQ.length);
-console.log('HTML FAQ вопросов:', htmlQ.length);
-console.log('Только в HTML:', htmlQ.filter(q=>!jsonQ.includes(q)).join(' | ') || 'нет');
-console.log('Только в JSON-LD:', jsonQ.filter(q=>!htmlQ.includes(q)).join(' | ') || 'нет');
-
-// Сверка текстов ответов простым поиском подстроки
-let mismatch = 0;
-faq.mainEntity.forEach(q => {
-  const answer = q.acceptedAnswer.text;
-  const idx = html.indexOf('<summary>' + q.name + '</summary>');
-  if (idx === -1) { console.log('нет summary для:', q.name); mismatch++; return; }
-  if (!html.includes(answer)) {
-    console.log('РАСХОЖДЕНИЕ ответа для:', q.name.slice(0, 50));
-    mismatch++;
+if (faq) {
+  const jsonQ = faq.mainEntity.map(q => q.name);
+  const htmlQ = [...html.matchAll(/<summary>([^<]+)<\/summary>/g)].map(m => m[1]);
+  console.log('JSON-LD вопросов:', jsonQ.length);
+  console.log('HTML FAQ вопросов:', htmlQ.length);
+  const missingHtml = jsonQ.filter(q => !htmlQ.includes(q));
+  const missingJson = htmlQ.filter(q => !jsonQ.includes(q));
+  if (missingHtml.length || missingJson.length) {
+    throw new Error('FAQ mismatch: HTML-only=' + missingJson.join(' | ') + '; JSON-LD-only=' + missingHtml.join(' | '));
   }
-});
-console.log(mismatch === 0 ? 'Ответы JSON-LD и HTML синхронизированы' : 'Расхождений: ' + mismatch);
+  faq.mainEntity.forEach(q => {
+    if (!html.includes(q.acceptedAnswer.text)) {
+      throw new Error('FAQ answer mismatch: ' + q.name);
+    }
+  });
+  console.log('FAQ HTML и JSON-LD синхронизированы.');
+} else {
+  const visibleFaq = /<summary[\s>]/i.test(html);
+  if (visibleFaq) throw new Error('Visible FAQ exists but FAQPage JSON-LD is missing.');
+  console.log('FAQ schema omitted: no visible FAQ section.');
+}
 
-// Контрольные метрики текстов
-const desc = (html.match(/name="description"[^>]*content="([^"]+)"/)||[])[1]||'';
-console.log('desc len:', desc.length);
-console.log('«по договорённости»:', (html.match(/по договорённости/g)||[]).length);
-console.log('«согласуем»:', (html.match(/согласуем/g)||[]).length);
-console.log('«обсуждаем»:', (html.match(/обсуждаем/g)||[]).length);
-console.log('«понятн»:', (html.match(/понятн/g)||[]).length);
-console.log('fonts dir подключён через additions.css:', readFileSync(join(ROOT,'assets/css/styles.v40.additions.css'),'utf8').includes('../fonts/'));
+const desc = (html.match(/name="description"[^>]*content="([^"]+)"/) || [])[1] || '';
+console.log('description length:', desc.length);
+console.log('Cormorant self-hosted:', read('assets/css/styles.v40.additions.css').includes('../fonts/'));

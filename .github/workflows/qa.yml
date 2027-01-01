@@ -25,10 +25,21 @@ jobs:
         run: npm ci
       - name: Build and verify
         run: npm test
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Responsive browser smoke test
+        run: node qa/browser.mjs
       - name: Upload public build
         if: success()
         uses: actions/upload-artifact@v7
         with:
           name: tavri-dist
           path: dist/
+          if-no-files-found: error
+      - name: Upload responsive screenshots
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tavri-responsive-screenshots
+          path: qa/screenshots/*.png
           if-no-files-found: error
