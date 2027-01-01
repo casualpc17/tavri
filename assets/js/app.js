@@ -207,7 +207,7 @@
     'Срок: [дата]',
     'Ссылка на товар: [ссылка]',
     'Дополнительно: [кратко]'
-  ].join('\\n');
+  ].join('\n');
   const briefUrl = 'https://t.me/sadnelegal69?text=' + encodeURIComponent(briefTemplate);
   document.querySelectorAll('[data-brief-cta]').forEach(link => {
     link.href = briefUrl;
