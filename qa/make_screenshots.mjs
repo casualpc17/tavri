@@ -126,6 +126,11 @@ try {
   await desktop.screenshot({ path: path.join(outDir, 'pricing-desktop.png'), fullPage: false });
   pass('desktop pricing screenshot captured');
 
+  await desktop.locator('#services').scrollIntoViewIfNeeded();
+  await desktop.waitForTimeout(150);
+  await desktop.screenshot({ path: path.join(outDir, 'services-desktop.png'), fullPage: false });
+  pass('desktop service hierarchy screenshot captured');
+
   const mobile = await browser.newPage({
     viewport: { width: 375, height: 812 },
     deviceScaleFactor: 1,
