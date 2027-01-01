@@ -180,12 +180,16 @@ forbImp>0 ? F('!important вне prefers-reduced-motion: '+forbImp) : P(`!import
   ['Предоплата до старта', 'Terms: prepayment disclosed'],
   ['Один раунд замечаний', 'Terms: one revision round disclosed'],
   ['Редактируемые исходники Figma / PSD', 'Terms: editable source files clarified'],
-].forEach(([s,l]) => html.includes(s) ? P(l) : F(l, 'missing: '+s));
+].forEach(([s,l]) => {
+  const source = s.startsWith('Площадка:') || s.startsWith('Количество') || s.startsWith('Срок:') || s.startsWith('Ссылка на товар:')
+    ? js : html;
+  source.includes(s) ? P(l) : F(l, 'missing: '+s);
+});
 html.includes('id="brief-form"') ? F('Legacy brief form removed') : P('Legacy brief form removed');
 html.includes('id="brief-submit"') ? F('Legacy form submit removed') : P('Legacy form submit removed');
 
 // 19. Обязательные файлы
-['privacy.html','robots.txt','sitemap.xml','404.html','assets/js/app.js',...cssFiles]
+['privacy.html','robots.txt','sitemap.xml','404.html','assets/js/app.js','wrangler.jsonc','.assetsignore',...cssFiles]
   .forEach(f => ex(f) ? P(f+' существует') : F(f+' отсутствует'));
 
 // 20. Google Fonts
