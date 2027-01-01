@@ -1364,3 +1364,14 @@ html { scroll-padding-top: 96px; }
   background: var(--ink);
   border-bottom: 1px solid var(--line);
 }
+
+
+/* Mobile microtype: keep labels readable without competing with titles */
+.format-step__meta { font-size: 9px; }
+@media (max-width: 760px) {
+  .mp-tab b,
+  .identity-tab b {
+    font-size: 9px;
+    letter-spacing: .04em;
+  }
+}
