@@ -35,7 +35,7 @@ npm test
 | Preview command | `npm run preview` |
 | Deploy command | `npm run deploy` |
 
-Обе npm-команды сначала выполняют `npm run build`, создавая безопасный каталог `dist/`, и только затем запускают Wrangler. Не заменяйте их на `npx wrangler preview` или `npx wrangler deploy`: эти прямые команды пропускают сборку и приводят к ошибке отсутствующего `dist/`.
+Обе npm-команды сначала выполняют `npm run build`, создавая безопасный каталог `dist/`, и только затем запускают Wrangler **4.177.0** (версия закреплена прямо в командах, чтобы CI не скачивал произвольный latest). Не заменяйте их на `npx wrangler preview` или `npx wrangler deploy`: эти прямые команды пропускают сборку и приводят к ошибке отсутствующего `dist/`.
 
 Не соглашайтесь на автоматическую конфигурацию Wrangler с `Output Directory: .`. Единственный каталог статических файлов для Worker — `./dist`, как указано в `wrangler.jsonc`.
 
