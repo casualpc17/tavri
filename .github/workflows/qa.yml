@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 jobs:
-  static-qa:
+  static-and-browser-qa:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -26,3 +26,24 @@ jobs:
         run: npm ci
       - name: Run static QA
         run: npm test
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start local preview server
+        run: |
+          python3 -m http.server 3333 --bind 127.0.0.1 > /tmp/tavri-preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:3333/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/tavri-preview.log
+          exit 1
+      - name: Run desktop and mobile browser QA
+        run: node qa/browser-check.mjs
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tavri-browser-qa
+          path: qa/browser-output/
+          if-no-files-found: warn
+          retention-days: 7
