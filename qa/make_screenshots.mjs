@@ -121,6 +121,8 @@ try {
     window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 96, behavior: 'instant' });
   });
   await desktop.waitForTimeout(200);
+  if (await desktop.locator('.sticky-cta').isVisible()) fail('sticky CTA overlaps desktop pricing cards');
+  else pass('sticky CTA stays out of desktop pricing section');
   await desktop.screenshot({ path: path.join(outDir, 'pricing-desktop.png'), fullPage: false });
   pass('desktop pricing screenshot captured');
 
@@ -165,6 +167,8 @@ try {
     window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 82, behavior: 'instant' });
   });
   await mobile.waitForTimeout(200);
+  if (await mobile.locator('.sticky-cta').isVisible()) fail('sticky CTA overlaps mobile pricing cards');
+  else pass('sticky CTA stays out of mobile pricing section');
   await mobile.screenshot({ path: path.join(outDir, 'pricing-mobile.png'), fullPage: false });
   pass('mobile pricing screenshot captured');
 
