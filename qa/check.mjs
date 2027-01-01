@@ -217,6 +217,26 @@ serviceCards===8 ? P('Секция услуг: 8 карточек') : W('Сек�
 html.includes('app.js') ? P('Script: app.js подключён') : F('Script: app.js не найден');
 html.includes('main.js') ? W('Script: main.js всё ещё подключён') : P('Script: main.js не подключён');
 
+// 24. Editorial showroom interactions and order builder
+const showroomCss = read('assets/css/styles.v44.showroom.css') || '';
+const showroomJs = read('assets/js/showroom.js') || '';
+[
+  [html.includes('styles.v44.showroom.css'), 'Showroom CSS подключён'],
+  [html.includes('assets/js/showroom.js'), 'Showroom JS подключён'],
+  [ex('assets/css/styles.v44.showroom.css'), 'Showroom CSS существует'],
+  [ex('assets/js/showroom.js'), 'Showroom JS существует'],
+  [showroomCss.includes('@media(max-width:390px)'), 'Showroom: адаптация 360px'],
+  [showroomCss.includes('@media(max-width:767px)'), 'Showroom: адаптация планшетов/мобильных'],
+  [showroomCss.includes('prefers-reduced-motion'), 'Showroom: reduced motion'],
+  [html.includes('id="project-builder"') && html.includes('id="estimate-price"'), 'Сборщик заказа и live estimate присутствуют'],
+  [html.includes('id="copy-brief"') && showroomJs.includes('clipboard.writeText'), 'Копирование готового брифа реализовано'],
+  [(html.match(/class="case-preview"/g)||[]).length===3, 'Три интерактивных превью кейсов'],
+  [(html.match(/data-view="feed"/g)||[]).length===3 && (html.match(/data-view="safe"/g)||[]).length===3, 'Режимы ленты и safe zones для всех кейсов'],
+  [(html.match(/class="case-passport"/g)||[]).length===3, 'Паспорта задач для всех продуктовых кейсов'],
+  [html.includes('Портфолио — демонстрационные концепции'), 'Одна лаконичная маркировка демонстрационных характеристик'],
+  [!html.toLowerCase().includes('читываются'), 'Опечатка «читываются» отсутствует'],
+].forEach(([ok,label]) => ok ? P(label) : F(label));
+
 console.log('='.repeat(60));
 console.log(`  PASS: ${pass}  FAIL: ${fail}  WARN: ${warn}`);
 console.log('='.repeat(60));
