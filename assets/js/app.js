@@ -86,7 +86,7 @@
       mpTabs.forEach((t, i) => {
         const active = i === s.tab;
         t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', String(active));
+        t.setAttribute('aria-pressed', String(active));
       });
     };
 
@@ -145,7 +145,7 @@
 
       tabs.forEach((t, i) => {
         t.classList.toggle('is-active', i === idx);
-        t.setAttribute('aria-selected', String(i === idx));
+        t.setAttribute('aria-pressed', String(i === idx));
       });
     };
 
