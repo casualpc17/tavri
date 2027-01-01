@@ -477,10 +477,12 @@ p { margin: 0; }
   box-shadow: none;
 }
 .price-card.featured::before {
+  top: 12px;
+  right: 16px;
+  transform: none;
   font-family: var(--mono);
   font-size: 9px;
   letter-spacing: .14em;
-  right: 20px;
   padding: 5px 10px;
 }
 .price-tag {
