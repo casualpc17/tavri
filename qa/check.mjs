@@ -233,7 +233,7 @@ const showroomJs = read('assets/js/showroom.js') || '';
   [(html.match(/data-view="feed"/g)||[]).length===3 && (html.match(/data-view="safe"/g)||[]).length===3, 'Режимы ленты и safe zones для всех кейсов'],
   [(html.match(/class="case-passport"/g)||[]).length===3, 'Паспорта задач для всех продуктовых кейсов'],
   [html.includes('Портфолио — демонстрационные концепции'), 'Одна лаконичная маркировка демонстрационных характеристик'],
-  [!/\\bчитываются\\b/i.test(html), 'Опечатка «читываются» отсутствует'],
+  [!/(?<![\p{L}])читываются(?![\p{L}])/iu.test(html), 'Опечатка «читываются» отсутствует'],
 ].forEach(([ok,label]) => ok ? P(label) : F(label));
 
 console.log('='.repeat(60));
