@@ -2,7 +2,7 @@ import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
-const ROOT = 'C:/Users/nastya64rus_ekb/Desktop/tavri_v37_work';
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const html = readFileSync(join(ROOT,'index.html'),'utf8');
 
 const jm = html.match(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/);
