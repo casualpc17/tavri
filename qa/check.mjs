@@ -216,7 +216,7 @@ html.includes('app.js') ? P('Script: app.js подключён') : F('Script: ap
 html.includes('main.js') ? W('Script: main.js всё ещё подключён') : P('Script: main.js не подключён');
 
 // 24. Все страницы используют одну актуальную визуальную систему
-for (const page of ['index.html','cards-wb.html','infografika-ozon.html']) {
+for (const page of ['index.html','cards-wb.html','infografika-ozon.html','privacy.html','404.html']) {
   const source = read(page) || '';
   const missingLayers = cssFiles.filter(file => !source.includes(file));
   missingLayers.length
