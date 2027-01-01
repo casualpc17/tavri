@@ -22,7 +22,7 @@ async function inspectPage(page, label) {
       .map((img) => img.currentSrc || img.src),
     clippedText: [...document.querySelectorAll('.mp-tab b, .case-copy h3, .format-step h3, .format-step p')]
       .filter((el) => el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2)
-      .map((el) => el.textContent.trim().slice(0, 60))
+      .map((el) => { const cs = getComputedStyle(el); return { text: el.textContent.trim().slice(0, 60), client: [el.clientWidth, el.clientHeight], scroll: [el.scrollWidth, el.scrollHeight], font: cs.fontSize, lineHeight: cs.lineHeight, height: cs.height, maxHeight: cs.maxHeight, overflow: cs.overflow, display: cs.display }; })
   }));
 
   if (metrics.document > metrics.viewport + 1 || metrics.body > metrics.viewport + 1) {
@@ -47,7 +47,7 @@ try {
   const response = await desktop.goto(base, { waitUntil: 'networkidle' });
   if (!response || !response.ok()) fail('desktop page HTTP ' + (response?.status() ?? 'no response'));
   await desktop.evaluate(() => document.fonts.ready.then(() => true));
-  await desktop.locator('#work').scrollIntoViewIfNeeded();
+  await desktop.evaluate(() => { const target = document.querySelector('#work'); window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 96, behavior: 'instant' }); });
   await desktop.evaluate(async () => {
     const images = [...document.images];
     for (const img of images) img.loading = 'eager';
@@ -87,7 +87,7 @@ try {
   mobile.on('pageerror', (error) => fail('mobile JS error: ' + error.message));
   await mobile.goto(base, { waitUntil: 'networkidle' });
   await mobile.evaluate(() => document.fonts.ready.then(() => true));
-  await mobile.locator('#work').scrollIntoViewIfNeeded();
+  await mobile.evaluate(() => { const target = document.querySelector('#work'); window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 84, behavior: 'instant' }); });
   await mobile.evaluate(async () => {
     const images = [...document.images];
     for (const img of images) img.loading = 'eager';
