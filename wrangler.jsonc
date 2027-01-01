@@ -1,5 +1,4 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tavri",
   "compatibility_date": "2027-01-01",
   "assets": {
