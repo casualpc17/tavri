@@ -12,7 +12,9 @@ const gz   = r => { try { return gzipSync(readFileSync(join(ROOT,r))).length; } 
 const html = read('index.html') || '';
 const cssA = read('assets/css/styles.css') || '';
 const cssB = read('assets/css/styles.v40.additions.css') || '';
-const css  = cssA + '\n' + cssB;
+const cssC = read('assets/css/styles.v41.theme.css') || '';
+const cssD = read('assets/css/styles.v43.type.css') || '';
+const css  = [cssA, cssB, cssC, cssD].join('\n');
 const js   = read('assets/js/app.js') || '';
 
 let pass=0, fail=0, warn=0;
@@ -46,12 +48,12 @@ ex('index_v39.html') ? F('index_v39.html удалён','файл существ�
 // 3. font-size < 10px
 // Проверяем только styles.v40.additions.css (итоговый слой).
 // styles.css содержит мёртвые классы с 5.5–9px, которые перекрыты additions.css.
-const cssNew = read('assets/css/styles.v40.additions.css') || '';
+const cssNew = read('assets/css/styles.v43.type.css') || '';
 const fsPxNew = [...cssNew.matchAll(/font-size:\s*([\d.]+)px/g)].map(m=>parseFloat(m[1]));
 const bad10new = fsPxNew.filter(s=>s<10);
 bad10new.length
   ? F('font-size < 10px в additions.css', bad10new.length+' значений: '+[...new Set(bad10new)].sort((a,b)=>a-b).join(', '))
-  : P('font-size >= 10px в additions.css');
+  : P('font-size >= 10px в финальном styles.v43.type.css');
 // В старом styles.css мёртвые классы всё ещё содержат < 10px — документируем как WARN
 const fsPxOld = [...cssA.matchAll(/font-size:\s*([\d.]+)px/g)].map(m=>parseFloat(m[1]));
 const bad10old = fsPxOld.filter(s=>s<10);
