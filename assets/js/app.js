@@ -198,152 +198,21 @@
     update();
   }
 
-  /* =============================================
-     ФОРМА
-  ============================================= */
-  const briefForm   = document.getElementById('brief-form');
-  const submitBtn   = document.getElementById('brief-submit');
-  const copyBtn     = document.getElementById('brief-copy');
-  const statusEl    = document.getElementById('form-status');
-  const briefArea   = document.getElementById('contact-brief');
-  const counterEl   = document.getElementById('brief-counter');
-
-  /* Счётчик символов */
-  if (briefArea && counterEl) {
-    const updateCounter = () => {
-      const len = briefArea.value.length;
-      const max = Number(briefArea.getAttribute('maxlength')) || 3000;
-      counterEl.textContent = len + ' / ' + max;
-      counterEl.classList.toggle('form-counter--warn', len > max * 0.9);
-    };
-    briefArea.addEventListener('input', updateCounter);
-    updateCounter();
-  }
-
-  if (!briefForm || !submitBtn) return;
-
-  /* Вспомогательные функции */
-  const setStatus = (text, isError) => {
-    if (!statusEl) return;
-    statusEl.textContent = text;
-    statusEl.className = 'form-status' + (isError ? ' form-status--error' : ' form-status--ok');
-  };
-
-  const clearStatus = () => {
-    if (!statusEl) return;
-    statusEl.textContent = '';
-    statusEl.className = 'form-status';
-  };
-
-  /* Построить текст сообщения */
-  const buildMessage = (name, service, link, deadline, brief) => {
-    const parts = ['Здравствуйте! Хочу обсудить проект с TAVRI.'];
-    if (name)     parts.push('Имя: ' + name);
-    if (service)  parts.push('Направление: ' + service);
-    if (link)     parts.push('Ссылка: ' + link);
-    if (deadline) parts.push('Срок: ' + deadline);
-    parts.push('Описание: ' + (brief || 'Уточню в переписке.'));
-    return parts.join('\n');
-  };
-
-  /* Скопировать текст в буфер */
-  const copyToClipboard = (text, onSuccess, onFailure = () => {
-    setStatus('Не удалось скопировать автоматически. Выделите текст заявки и скопируйте его вручную.', true);
-  }) => {
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(onSuccess).catch(() => legacyCopy(text, onSuccess, onFailure));
-    } else {
-      legacyCopy(text, onSuccess, onFailure);
-    }
-  };
-
-  const legacyCopy = (text, onSuccess, onFailure) => {
-    let ta;
-    try {
-      ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      const copied = document.execCommand('copy');
-      ta.remove();
-      copied ? onSuccess() : onFailure();
-    } catch (e) {
-      ta?.remove();
-      onFailure();
-    }
-  };
-
-  /* Кнопка ручного копирования */
-  let lastMessage = '';
-
-  if (copyBtn) {
-    copyBtn.addEventListener('click', () => {
-      if (!lastMessage) return;
-      copyToClipboard(lastMessage, () => {
-        copyBtn.textContent = 'Скопировано ✓';
-        setTimeout(() => { copyBtn.textContent = 'Скопировать текст заявки'; }, 2500);
-      });
-    });
-  }
-
-  /* Отправка формы */
-  briefForm.addEventListener('submit', event => {
-    event.preventDefault();
-    clearStatus();
-
-    /* Honeypot */
-    const hpField = briefForm.querySelector('input[name="website"]');
-    if (hpField && hpField.value) return;
-
-    /* Валидация */
-    const serviceEl = document.getElementById('contact-service');
-    if (serviceEl && !serviceEl.value) {
-      serviceEl.focus();
-      setStatus('Выберите направление из списка.', true);
-      return;
-    }
-
-    const formData = new FormData(briefForm);
-    const name     = String(formData.get('name')     || '').trim();
-    const service  = String(formData.get('service')  || '').trim();
-    const link     = String(formData.get('link')     || '').trim();
-    const deadline = String(formData.get('deadline') || '').trim();
-    const brief    = String(formData.get('brief')    || '').trim();
-
-    lastMessage = buildMessage(name, service, link, deadline, brief);
-    const telegramUrl = 'https://t.me/sadnelegal69?text=' + encodeURIComponent(lastMessage);
-
-    /* Блокировка двойной отправки */
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Копирую и открываю Telegram…';
-
-    /* Открываем вкладку синхронно в рамках действия пользователя:
-       асинхронный window.open после clipboard Promise часто блокируется браузером. */
-    const telegramWindow = window.open('about:blank', '_blank');
-    if (telegramWindow) telegramWindow.opener = null;
-
-    const restoreSubmit = () => {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Открыть Telegram и подготовить сообщение';
-    };
-
-    copyToClipboard(lastMessage, () => {
-      if (telegramWindow) {
-        telegramWindow.location.href = telegramUrl;
-        setStatus('Текст заявки скопирован. Telegram открыт — вставьте сообщение (Ctrl+V / ⌘V) и отправьте.', false);
-      } else {
-        setStatus('Текст заявки скопирован. Откройте @sadnelegal69 в Telegram и вставьте сообщение.', false);
-      }
-      if (copyBtn) copyBtn.hidden = false;
-      restoreSubmit();
-    }, () => {
-      telegramWindow?.close();
-      setStatus('Не удалось скопировать автоматически. Откройте Telegram и скопируйте текст заявки вручную.', true);
-      if (copyBtn) copyBtn.hidden = false;
-      restoreSubmit();
-    });
+  /* Единый CTA: Telegram с предзаполненным шаблоном заявки. */
+  const briefTemplate = [
+    'Здравствуйте! Хочу обсудить проект с TAVRI.',
+    'Площадка: [WB / Ozon / другая]',
+    'Услуга: [карточки / креативы / видео-обложка]',
+    'Количество слайдов: [число]',
+    'Срок: [дата]',
+    'Ссылка на товар: [ссылка]',
+    'Дополнительно: [кратко]'
+  ].join('\\n');
+  const briefUrl = 'https://t.me/sadnelegal69?text=' + encodeURIComponent(briefTemplate);
+  document.querySelectorAll('[data-brief-cta]').forEach(link => {
+    link.href = briefUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
   });
 
 })();
