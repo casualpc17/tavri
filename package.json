@@ -3,8 +3,9 @@
   "version": "1.0.0",
   "description": "Сайт-портфолио дизайнера карточек товаров для маркетплейсов",
   "scripts": {
-    "test": "node qa/check.mjs",
-    "test:e2e": "playwright test"
+    "test": "node qa/check.mjs && node qa/sync_check.mjs",
+    "test:e2e": "playwright test",
+    "qa:sync": "node qa/sync_check.mjs"
   },
   "keywords": [
     "дизайн",
