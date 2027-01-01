@@ -153,6 +153,7 @@ try {
     const closed = await menu.getAttribute('aria-expanded');
     if (opened !== 'true' || closed !== 'false') fail('mobile menu open/close failed');
     else pass('mobile menu opens and closes with Escape');
+    await menu.evaluate((el) => el.blur());
   } else fail('mobile menu button missing');
 
   await mobile.evaluate(() => {
