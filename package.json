@@ -5,7 +5,9 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "npm run build && node qa/check.mjs && node qa/sync_check.mjs && node qa/build_check.mjs",
-    "qa:sync": "node qa/sync_check.mjs"
+    "qa:sync": "node qa/sync_check.mjs",
+    "preview": "npm run build && npx wrangler preview",
+    "deploy": "npm run build && npx wrangler deploy"
   },
   "keywords": [
     "дизайн",
