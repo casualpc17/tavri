@@ -113,6 +113,16 @@ try {
   await desktop.waitForTimeout(200);
   await desktop.screenshot({ path: path.join(outDir, 'identity-desktop.png'), fullPage: false });
   pass('desktop identity screenshot captured');
+  const priceCardCount = await desktop.locator('.price-card').count();
+  if (priceCardCount !== 8) fail('expected 8 price cards, found ' + priceCardCount);
+  else pass('pricing contains 8 defined service packages');
+  await desktop.evaluate(() => {
+    const target = document.querySelector('#pricing');
+    window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 96, behavior: 'instant' });
+  });
+  await desktop.waitForTimeout(200);
+  await desktop.screenshot({ path: path.join(outDir, 'pricing-desktop.png'), fullPage: false });
+  pass('desktop pricing screenshot captured');
 
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -150,6 +160,13 @@ try {
   await mobile.waitForTimeout(200);
   await mobile.screenshot({ path: path.join(outDir, 'identity-mobile.png'), fullPage: false });
   pass('mobile identity screenshot captured');
+  await mobile.evaluate(() => {
+    const target = document.querySelector('#pricing');
+    window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 82, behavior: 'instant' });
+  });
+  await mobile.waitForTimeout(200);
+  await mobile.screenshot({ path: path.join(outDir, 'pricing-mobile.png'), fullPage: false });
+  pass('mobile pricing screenshot captured');
 
   // Run the same responsive checks on every secondary public page.
   for (const route of ['cards-wb.html', 'infografika-ozon.html', 'privacy.html', '404.html']) {
