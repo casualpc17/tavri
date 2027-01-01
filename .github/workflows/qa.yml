@@ -25,7 +25,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Run static QA
-        run: npm test
+        run: npm test 2>&1 | tee qa-static.log
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Start local preview server
@@ -44,6 +44,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tavri-browser-qa
-          path: qa/browser-output/
+          path: |
+            qa/browser-output/
+            qa-static.log
           if-no-files-found: warn
           retention-days: 7
