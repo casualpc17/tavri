@@ -1,85 +1,114 @@
 import { chromium } from 'playwright';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import fs from 'fs';
+import fs from 'node:fs';
+import path from 'node:path';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const qaDir = __dirname;
+const base = process.env.TAVRI_BASE_URL || 'http://127.0.0.1:3333';
+const outDir = path.resolve('qa/browser-output');
+fs.mkdirSync(outDir, { recursive: true });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ headless: true });
+const failures = [];
+const pass = (message) => console.log('[PASS] ' + message);
+const fail = (message) => failures.push(message);
 
-// --- 1. Hero desktop ---
-{
-  const page = await browser.newPage();
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('http://127.0.0.1:3333', { waitUntil: 'networkidle' });
-  await page.screenshot({
-    path: path.join(qaDir, 'sec_hero.png'),
-    clip: { x: 0, y: 0, width: 1440, height: 900 },
-  });
-  console.log('sec_hero.png saved');
-  await page.close();
+async function inspectPage(page, label) {
+  const metrics = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+    h1: document.querySelectorAll('h1').length,
+    missingImages: [...document.images]
+      .filter((img) => !img.complete || img.naturalWidth === 0)
+      .map((img) => img.currentSrc || img.src),
+    clippedText: [...document.querySelectorAll('.mp-tab b, .case-copy h3, .format-step h3, .format-step p')]
+      .filter((el) => el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2)
+      .map((el) => el.textContent.trim().slice(0, 60))
+  }));
+
+  if (metrics.document > metrics.viewport + 1 || metrics.body > metrics.viewport + 1) {
+    fail(label + ': horizontal overflow ' + JSON.stringify(metrics));
+  } else pass(label + ': no horizontal overflow');
+  if (metrics.h1 !== 1) fail(label + ': expected one H1, found ' + metrics.h1);
+  if (metrics.missingImages.length) fail(label + ': broken images ' + metrics.missingImages.join(', '));
+  else pass(label + ': all images loaded');
+  if (metrics.clippedText.length) fail(label + ': clipped text ' + JSON.stringify(metrics.clippedText));
+  else pass(label + ': portfolio headings and captions fit');
 }
 
-// --- 2. Portfolio / #work section ---
-{
-  const page = await browser.newPage();
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('http://127.0.0.1:3333', { waitUntil: 'networkidle' });
-  await page.locator('#work').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(400);
-  // Shoot the visible viewport (y=0) after scrolling — clip stays within 900px height
-  await page.screenshot({
-    path: path.join(qaDir, 'sec_work.png'),
-    clip: { x: 0, y: 0, width: 1440, height: 900 },
+try {
+  const desktop = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+  desktop.on('pageerror', (error) => fail('desktop JS error: ' + error.message));
+  desktop.on('response', (response) => {
+    if (response.status() >= 400 && new URL(response.url()).hostname === '127.0.0.1') {
+      fail('local resource HTTP ' + response.status() + ': ' + response.url());
+    }
   });
-  console.log('sec_work.png saved');
-  await page.close();
-}
 
-// --- 3. Pricing top (#pricing-cards first card) ---
-{
-  const page = await browser.newPage();
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('http://127.0.0.1:3333', { waitUntil: 'networkidle' });
-
-  // try #pricing-cards first, fall back to #pricing
-  const pricingSelector = (await page.locator('#pricing-cards').count()) > 0
-    ? '#pricing-cards'
-    : '#pricing';
-  console.log('pricing selector used:', pricingSelector);
-
-  await page.locator(pricingSelector).scrollIntoViewIfNeeded();
-  await page.waitForTimeout(400);
-  // Shoot the visible viewport after scrolling
-  await page.screenshot({
-    path: path.join(qaDir, 'sec_pricing_top.png'),
-    clip: { x: 0, y: 0, width: 1440, height: 900 },
+  const response = await desktop.goto(base, { waitUntil: 'networkidle' });
+  if (!response || !response.ok()) fail('desktop page HTTP ' + (response?.status() ?? 'no response'));
+  await desktop.evaluate(() => document.fonts.ready.then(() => true));
+  await desktop.locator('#work').scrollIntoViewIfNeeded();
+  await desktop.evaluate(async () => {
+    const images = [...document.images];
+    for (const img of images) img.loading = 'eager';
+    await Promise.all(images.map((img) => img.decode().catch(() => null)));
   });
-  console.log('sec_pricing_top.png saved');
-  await page.close();
-}
+  await inspectPage(desktop, 'desktop');
+  await desktop.screenshot({ path: path.join(outDir, 'portfolio-desktop.png'), fullPage: false });
+  pass('desktop portfolio screenshot captured');
 
-// --- 4. Mobile hero ---
-{
-  const page = await browser.newPage();
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('http://127.0.0.1:3333', { waitUntil: 'networkidle' });
-  await page.screenshot({
-    path: path.join(qaDir, 'sec_hero_mobile.png'),
-    clip: { x: 0, y: 0, width: 375, height: 812 },
+  for (const item of [
+    { label: 'Косметика', src: 'concept-serum.webp' },
+    { label: 'Аудиотехника', src: 'concept-audio.webp' },
+    { label: 'Рюкзак', src: 'concept-backpack.webp' }
+  ]) {
+    const tab = desktop.locator('.mp-tab').filter({ hasText: item.label });
+    await tab.click();
+    await desktop.waitForTimeout(300);
+    const selected = await tab.getAttribute('aria-selected');
+    const src = await desktop.locator('#mp-slide').getAttribute('src');
+    if (selected !== 'true' || !src?.includes(item.src)) fail('wrong slide for tab ' + item.label + ': ' + src);
+    else pass('product tab works: ' + item.label);
+  }
+
+  const before = await desktop.locator('#mp-slide').getAttribute('src');
+  await desktop.locator('.mp-nav--next').click();
+  await desktop.waitForTimeout(300);
+  const after = await desktop.locator('#mp-slide').getAttribute('src');
+  if (before === after) fail('next arrow did not change slide');
+  else pass('product slider arrows work');
+
+  const mobile = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true
   });
-  console.log('sec_hero_mobile.png saved');
-  await page.close();
-}
+  mobile.on('pageerror', (error) => fail('mobile JS error: ' + error.message));
+  await mobile.goto(base, { waitUntil: 'networkidle' });
+  await mobile.evaluate(() => document.fonts.ready.then(() => true));
+  await mobile.locator('#work').scrollIntoViewIfNeeded();
+  await mobile.evaluate(async () => {
+    const images = [...document.images];
+    for (const img of images) img.loading = 'eager';
+    await Promise.all(images.map((img) => img.decode().catch(() => null)));
+  });
+  await inspectPage(mobile, 'mobile');
+  await mobile.screenshot({ path: path.join(outDir, 'portfolio-mobile.png'), fullPage: false });
+  pass('mobile portfolio screenshot captured');
 
-await browser.close();
+  const menu = mobile.locator('.menu');
+  if (await menu.count()) {
+    await menu.click();
+    const opened = await menu.getAttribute('aria-expanded');
+    await mobile.keyboard.press('Escape');
+    const closed = await menu.getAttribute('aria-expanded');
+    if (opened !== 'true' || closed !== 'false') fail('mobile menu open/close failed');
+    else pass('mobile menu opens and closes with Escape');
+  } else fail('mobile menu button missing');
 
-// Print file sizes
-const files = ['sec_hero.png', 'sec_work.png', 'sec_pricing_top.png', 'sec_hero_mobile.png'];
-console.log('\nFile sizes:');
-for (const f of files) {
-  const fp = path.join(qaDir, f);
-  const stat = fs.statSync(fp);
-  console.log(`  ${f}: ${(stat.size / 1024).toFixed(1)} KB`);
+  console.log('BROWSER_QA ' + JSON.stringify({ failures }));
+  if (failures.length) process.exitCode = 1;
+} finally {
+  await browser.close();
 }
