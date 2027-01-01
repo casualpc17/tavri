@@ -225,6 +225,12 @@ for (const page of ['index.html','cards-wb.html','infografika-ozon.html']) {
   source.includes('name="color-scheme" content="dark"')
     ? P(page + ': color-scheme dark')
     : F(page + ': color-scheme должен быть dark');
+  source.includes('name="theme-color" content="#0f1209"')
+    ? P(page + ': theme-color matches dark canvas')
+    : F(page + ': theme-color не совпадает с фоном');
+  /class="price-grid[^"]*"[^>]*style="[^"]*grid-template-columns/.test(source)
+    ? F(page + ': inline grid columns override mobile layout')
+    : P(page + ': pricing grid remains responsive');
 }
 
 console.log('='.repeat(60));
