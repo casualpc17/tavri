@@ -1266,3 +1266,68 @@ p { margin: 0; }
   .mp-nav--prev { left: 6px; }
   .mp-nav--next { right: 6px; }
 }
+
+
+/* TAVRI refinement — product series explained without mixing unrelated product photos */
+.format-grid--steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.format-step {
+  min-width: 0;
+  min-height: 310px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(18px, 2.2vw, 30px);
+  background: var(--ink2);
+  color: var(--paper);
+}
+.format-step__number {
+  display: block;
+  color: var(--brass);
+  font: 500 12px/1 var(--mono);
+  letter-spacing: .12em;
+}
+.format-step__body { margin: 48px 0 34px; }
+.format-step .format-kicker {
+  display: block;
+  margin-bottom: 15px;
+  color: var(--brass2);
+  font: 500 9px/1.5 var(--mono);
+  letter-spacing: .14em;
+}
+.format-step h3 {
+  max-width: 13ch;
+  margin: 0 0 13px;
+  color: var(--paper);
+  font: 500 clamp(20px, 2vw, 27px)/1.12 var(--serif);
+  letter-spacing: -.02em;
+}
+.format-step p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.75;
+}
+.format-step__meta {
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  color: var(--paper2);
+  font: 500 8px/1.5 var(--mono);
+  letter-spacing: .12em;
+}
+@media (max-width: 900px) {
+  .format-grid--steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .format-step { min-height: 280px; }
+}
+@media (max-width: 560px) {
+  .format-grid--steps { grid-template-columns: 1fr; gap: 1px; }
+  .format-step { min-height: 0; padding: 22px; }
+  .format-step__body { margin: 28px 0 26px; }
+  .format-step h3 { max-width: none; font-size: 25px; }
+  .format-step p { font-size: 13px; }
+}
