@@ -281,15 +281,13 @@
     event.preventDefault();
     clearStatus();
 
-    /* Honeypot */
+    /* Honeypot: silently ignore automated submissions. */
     const hpField = briefForm.querySelector('input[name="website"]');
     if (hpField && hpField.value) return;
 
-    /* Валидация */
-    const serviceEl = document.getElementById('contact-service');
-    if (serviceEl && !serviceEl.value) {
-      serviceEl.focus();
-      setStatus('Выберите направление из списка.', true);
+    /* Native constraints still work with novalidate when checked explicitly. */
+    if (!briefForm.checkValidity()) {
+      briefForm.reportValidity();
       return;
     }
 
@@ -303,28 +301,29 @@
     lastMessage = buildMessage(name, service, link, deadline, brief);
     const telegramUrl = 'https://t.me/sadnelegal69?text=' + encodeURIComponent(lastMessage);
 
-    /* Блокировка двойной отправки */
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Копирую и открываю Telegram…';
+    /*
+     * Open Telegram synchronously inside the submit gesture.
+     * Waiting for Clipboard API first can lose transient user activation
+     * and cause popup blockers to reject window.open().
+     */
+    const telegramWindow = window.open(telegramUrl, '_blank');
+    if (telegramWindow) telegramWindow.opener = null;
 
-    /* Копировать в буфер ВСЕГДА */
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Готовлю заявку…';
+
     copyToClipboard(lastMessage, () => {
-      /* После копирования — открыть Telegram */
-      const win = window.open(telegramUrl, '_blank', 'noopener,noreferrer');
-      if (win) {
-        win.opener = null;
-        setStatus('Текст заявки скопирован. Telegram открыт — вставьте сообщение (Ctrl+V / ⌘V) и отправьте.', false);
+      if (telegramWindow) {
+        setStatus('Текст заявки скопирован. Telegram открыт — вставьте сообщение и отправьте его.', false);
       } else {
-        setStatus('Текст заявки скопирован в буфер. Telegram не открылся — возможно, заблокированы всплывающие окна. Откройте @sadnelegal69 и вставьте текст.', false);
+        setStatus('Текст заявки скопирован. Браузер заблокировал открытие Telegram — перейдите в @sadnelegal69 и вставьте сообщение.', false);
       }
       if (copyBtn) copyBtn.hidden = false;
     });
 
-    /* Сброс формы через 5 секунд */
     setTimeout(() => {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Открыть Telegram и подготовить сообщение';
-      clearStatus();
       briefForm.reset();
       if (briefArea && counterEl) {
         counterEl.textContent = '0 / 3000';
@@ -332,7 +331,7 @@
       }
       if (copyBtn) copyBtn.hidden = true;
       lastMessage = '';
-    }, 5000);
+    }, 7000);
   });
 
 })();
