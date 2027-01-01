@@ -146,6 +146,8 @@ try {
   if (priorityCount !== 3) throw new Error('Expected 3 priority services on mobile, found ' + priorityCount);
   await mobile.locator('.service-more summary').click();
   if (!(await mobile.locator('.service-more').evaluate(el => el.open))) throw new Error('Под запрос disclosure did not open');
+  await mobile.waitForTimeout(150);
+  if (await mobile.locator('.sticky-cta').isVisible()) throw new Error('Sticky CTA overlaps the services section');
   const ctaHref = await mobile.locator('[data-brief-cta]').first().getAttribute('href');
   if (!ctaHref?.startsWith('https://t.me/sadnelegal69?text=')) throw new Error('Telegram CTA template missing');
   await mobile.screenshot({ path: path.join(outDir, 'portfolio-mobile.png'), fullPage: false });
