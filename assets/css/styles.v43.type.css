@@ -1331,3 +1331,16 @@ p { margin: 0; }
   .format-step h3 { max-width: none; font-size: 25px; }
   .format-step p { font-size: 13px; }
 }
+
+
+/* Anchor offsets: keep section headings clear of the sticky header */
+html { scroll-padding-top: 96px; }
+#work, #format, #services, #pricing, #scope, #process, #contact {
+  scroll-margin-top: 96px;
+}
+@media (max-width: 760px) {
+  html { scroll-padding-top: 82px; }
+  #work, #format, #services, #pricing, #scope, #process, #contact {
+    scroll-margin-top: 82px;
+  }
+}
