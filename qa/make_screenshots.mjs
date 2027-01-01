@@ -112,6 +112,32 @@ try {
     else pass('mobile menu opens and closes with Escape');
   } else fail('mobile menu button missing');
 
+  // Run the same responsive checks on every secondary public page.
+  for (const route of ['cards-wb.html', 'infografika-ozon.html', 'privacy.html', '404.html']) {
+    for (const [label, viewport] of [
+      ['desktop', { width: 1440, height: 900 }],
+      ['mobile', { width: 390, height: 844 }]
+    ]) {
+      const page = await browser.newPage({ viewport, deviceScaleFactor: 1, isMobile: label === 'mobile', hasTouch: label === 'mobile' });
+      page.on('pageerror', (error) => fail(route + ' ' + label + ' JS error: ' + error.message));
+      page.on('response', (response) => {
+        if (response.status() >= 400 && new URL(response.url()).hostname === '127.0.0.1') {
+          fail(route + ' ' + label + ' local resource HTTP ' + response.status() + ': ' + response.url());
+        }
+      });
+      const routeResponse = await page.goto(base.replace(/\\/$/, '') + '/' + route, { waitUntil: 'networkidle' });
+      if (!routeResponse || !routeResponse.ok()) fail(route + ' ' + label + ' HTTP ' + (routeResponse?.status() ?? 'no response'));
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      await page.evaluate(async () => {
+        const images = [...document.images];
+        for (const img of images) img.loading = 'eager';
+        await Promise.all(images.map((img) => img.decode().catch(() => null)));
+      });
+      await inspectPage(page, route + ' ' + label);
+      await page.close();
+    }
+  }
+
   console.log('BROWSER_QA ' + JSON.stringify({ failures }));
   if (failures.length) process.exitCode = 1;
 } finally {
