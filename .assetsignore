@@ -1,0 +1,10 @@
+.git/
+.github/
+node_modules/
+qa/
+*.md
+package.json
+package-lock.json
+wrangler.jsonc
+.gitignore
+.assetsignore
