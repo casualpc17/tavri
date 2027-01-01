@@ -120,8 +120,13 @@ if(jm){
 
 // 14. Внешние URL кроме t.me (игнорируем плейсхолдеры {{...}})
 const extU = [...html.matchAll(/(?:href|src|action)=["'](https?:\/\/[^"']+)/g)].map(m=>m[1]);
-const badExt = extU.filter(u=>!u.startsWith('https://t.me') && !u.includes('{{'));
-badExt.length ? F('Внешние URL кроме t.me', badExt.join(' | ')) : P('Только t.me среди внешних URL (плейсхолдеры {{DOMAIN}} исключены)');
+const allowedExternal = u =>
+  u.startsWith('https://t.me/') ||
+  u.startsWith('https://tavri.mojortop.workers.dev/');
+const badExt = extU.filter(u=>!allowedExternal(u) && !u.includes('{{'));
+badExt.length
+  ? F('Неожиданные внешние URL', badExt.join(' | '))
+  : P('Внешние URL: собственный домен и Telegram (плейсхолдеры исключены)');
 
 // 15. JS: localStorage / cookie / eval
 js.includes('localStorage')||js.includes('sessionStorage') ? F('JS: localStorage/sessionStorage') : P('JS: нет localStorage/sessionStorage');
