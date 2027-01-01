@@ -20,7 +20,7 @@ async function inspectPage(page, label) {
     missingImages: [...document.images]
       .filter((img) => !img.complete || img.naturalWidth === 0)
       .map((img) => img.currentSrc || img.src),
-    clippedText: [...document.querySelectorAll('.mp-tab b, .case-copy h3, .format-step h3, .format-step p')]
+    clippedText: [...document.querySelectorAll('.mp-tab b, .case-copy h3, .format-step h3, .format-step p, .service h3, .service-term strong, .service-more summary')]
       .filter((el) => {
         const cs = getComputedStyle(el);
         const clipsX = cs.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 2;
@@ -127,7 +127,7 @@ try {
   pass('desktop pricing screenshot captured');
 
   const mobile = await browser.newPage({
-    viewport: { width: 390, height: 844 },
+    viewport: { width: 375, height: 812 },
     deviceScaleFactor: 1,
     isMobile: true,
     hasTouch: true
@@ -141,7 +141,13 @@ try {
     for (const img of images) img.loading = 'eager';
     await Promise.all(images.map((img) => img.decode().catch(() => null)));
   });
-  await inspectPage(mobile, 'mobile');
+  await inspectPage(mobile, 'mobile-375');
+  const priorityCount = await mobile.locator('.service-grid--priority .service').count();
+  if (priorityCount !== 3) throw new Error('Expected 3 priority services on mobile, found ' + priorityCount);
+  await mobile.locator('.service-more summary').click();
+  if (!(await mobile.locator('.service-more').getAttribute('open'))) throw new Error('Под запрос disclosure did not open');
+  const ctaHref = await mobile.locator('[data-brief-cta]').first().getAttribute('href');
+  if (!ctaHref?.startsWith('https://t.me/sadnelegal69?text=')) throw new Error('Telegram CTA template missing');
   await mobile.screenshot({ path: path.join(outDir, 'portfolio-mobile.png'), fullPage: false });
   pass('mobile portfolio screenshot captured');
 
