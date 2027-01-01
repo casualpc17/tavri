@@ -1344,3 +1344,23 @@ html { scroll-padding-top: 96px; }
     scroll-margin-top: 82px;
   }
 }
+
+
+/* Full-bleed sticky header background: prevent scrolled page text showing at viewport edges */
+.header {
+  z-index: 50;
+  isolation: isolate;
+  background: transparent;
+}
+.header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
