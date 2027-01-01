@@ -239,27 +239,31 @@
   };
 
   /* Скопировать текст в буфер */
-  const copyToClipboard = (text, onSuccess) => {
+  const copyToClipboard = (text, onSuccess, onFailure = () => {
+    setStatus('Не удалось скопировать автоматически. Выделите текст заявки и скопируйте его вручную.', true);
+  }) => {
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(onSuccess).catch(() => legacyCopy(text, onSuccess));
+      navigator.clipboard.writeText(text).then(onSuccess).catch(() => legacyCopy(text, onSuccess, onFailure));
     } else {
-      legacyCopy(text, onSuccess);
+      legacyCopy(text, onSuccess, onFailure);
     }
   };
 
-  const legacyCopy = (text, onSuccess) => {
+  const legacyCopy = (text, onSuccess, onFailure) => {
+    let ta;
     try {
-      const ta = document.createElement('textarea');
+      ta = document.createElement('textarea');
       ta.value = text;
       ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0';
       document.body.appendChild(ta);
       ta.focus();
       ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      onSuccess();
+      const copied = document.execCommand('copy');
+      ta.remove();
+      copied ? onSuccess() : onFailure();
     } catch (e) {
-      setStatus('Не удалось скопировать автоматически. Скопируйте текст вручную из подсказки.', true);
+      ta?.remove();
+      onFailure();
     }
   };
 
@@ -307,16 +311,22 @@
     submitBtn.disabled = true;
     submitBtn.textContent = 'Копирую и открываю Telegram…';
 
-    /* Копировать в буфер ВСЕГДА */
+    /* Открываем вкладку синхронно в рамках действия пользователя:
+       асинхронный window.open после clipboard Promise часто блокируется браузером. */
+    const telegramWindow = window.open('about:blank', '_blank');
+    if (telegramWindow) telegramWindow.opener = null;
+
     copyToClipboard(lastMessage, () => {
-      /* После копирования — открыть Telegram */
-      const win = window.open(telegramUrl, '_blank', 'noopener,noreferrer');
-      if (win) {
-        win.opener = null;
+      if (telegramWindow) {
+        telegramWindow.location.href = telegramUrl;
         setStatus('Текст заявки скопирован. Telegram открыт — вставьте сообщение (Ctrl+V / ⌘V) и отправьте.', false);
       } else {
-        setStatus('Текст заявки скопирован в буфер. Telegram не открылся — возможно, заблокированы всплывающие окна. Откройте @sadnelegal69 и вставьте текст.', false);
+        setStatus('Текст заявки скопирован. Откройте @sadnelegal69 в Telegram и вставьте сообщение.', false);
       }
+      if (copyBtn) copyBtn.hidden = false;
+    }, () => {
+      telegramWindow?.close();
+      setStatus('Не удалось скопировать автоматически. Откройте Telegram и скопируйте текст заявки вручную.', true);
       if (copyBtn) copyBtn.hidden = false;
     });
 
