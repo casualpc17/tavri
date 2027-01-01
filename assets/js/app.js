@@ -176,6 +176,7 @@
 
   if (stickyCta && portfolio) {
     const contactSection = document.getElementById('contact');
+    const pricingSection = document.getElementById('pricing');
     let ticking = false;
 
     const update = () => {
@@ -183,7 +184,10 @@
       const pastPortfolio = portfolio.getBoundingClientRect().bottom < 0;
       const inContact = contactSection
         && contactSection.getBoundingClientRect().top < window.innerHeight;
-      stickyCta.hidden = !(pastPortfolio && !inContact);
+      const inPricing = pricingSection
+        && pricingSection.getBoundingClientRect().top < window.innerHeight
+        && pricingSection.getBoundingClientRect().bottom > 0;
+      stickyCta.hidden = !(pastPortfolio && !inPricing && !inContact);
     };
 
     const onScroll = () => {
