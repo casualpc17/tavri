@@ -169,18 +169,20 @@ forbImp>0 ? F('!important вне prefers-reduced-motion: '+forbImp) : P(`!import
   sz<=lim ? P(`${label} (${sz} байт)`) : F(`${label} превышен`, sz+' байт');
 });
 
-// 18. Форма — атрибуты
+// 18. Единый мессенджер CTA и шаблон заявки
 [
-  ['aria-live="polite"',                           'Форма: aria-live="polite"'],
-  ['maxlength="3000"',                              'Форма: maxlength=3000'],
-  ['id="brief-counter"',                            'Форма: счётчик символов'],
-  ['id="brief-submit"',                             'Форма: кнопка submit'],
-  ['id="brief-copy"',                               'Форма: кнопка копирования'],
-  ['name="website"',                                'Форма: honeypot-поле'],
-  ['for="contact-name"',                            'Форма: label for contact-name'],
-  ['for="contact-service"',                         'Форма: label for contact-service'],
-  ['for="contact-brief"',                           'Форма: label for contact-brief'],
-].forEach(([a,l]) => html.includes(a) ? P(l) : F(l, `не найдено: ${a}`));
+  ['data-brief-cta', 'CTA links use shared Telegram brief template'],
+  ['Площадка: [WB / Ozon / другая]', 'Brief includes marketplace'],
+  ['Количество слайдов: [число]', 'Brief includes slide count'],
+  ['Срок: [дата]', 'Brief includes deadline'],
+  ['Ссылка на товар: [ссылка]', 'Brief includes product link'],
+  ['https://t.me/sadnelegal69?text=', 'CTA points to Telegram with prefilled text'],
+  ['Предоплата до старта', 'Terms: prepayment disclosed'],
+  ['Один раунд замечаний', 'Terms: one revision round disclosed'],
+  ['Редактируемые исходники Figma / PSD', 'Terms: editable source files clarified'],
+].forEach(([s,l]) => html.includes(s) ? P(l) : F(l, 'missing: '+s));
+html.includes('id="brief-form"') ? F('Legacy brief form removed') : P('Legacy brief form removed');
+html.includes('id="brief-submit"') ? F('Legacy form submit removed') : P('Legacy form submit removed');
 
 // 19. Обязательные файлы
 ['privacy.html','robots.txt','sitemap.xml','404.html','assets/js/app.js',...cssFiles]
@@ -197,7 +199,8 @@ prmAll.length>=1 ? P(`prefers-reduced-motion: полный сброс прису
 // 22. 8 направлений = 9 пунктов формы + «Другая задача»
 const serviceOpts = (html.match(/<option[^>]*>[^<]+<\/option>/g)||[]).filter(o=>!o.includes('disabled')).length;
 const serviceCards = (html.match(/class="service"/g)||[]).length;
-serviceOpts===10 ? P('Форма: 10 пунктов (9 направлений + Другая задача)') : W('Форма: пунктов: '+serviceOpts, 'ожидается 10');
+html.includes('class="service-grid service-grid--priority"') ? P('Three priority service cards grouped') : F('Priority service group missing');
+html.includes('<details class="service-more">') ? P('Additional services grouped under Под запрос') : F('Под запрос group missing');
 serviceCards===8 ? P('Секция услуг: 8 карточек') : W('Секция услуг: '+serviceCards+' карточек', 'ожидается 8');
 
 // 22b. SEO-лендинги существуют
