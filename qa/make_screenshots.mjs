@@ -35,7 +35,7 @@ async function inspectPage(page, label) {
         const rect = el.getBoundingClientRect();
         return rect.width > 0 && rect.height > 0 && cs.visibility === 'visible' && Number(cs.opacity) > 0 && parseFloat(cs.fontSize) < 10;
       })
-      .map((el) => ({ text: el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 48), font: getComputedStyle(el).fontSize, className: String(el.className || '').slice(0, 50) }))
+      .map((el) => ({ text: el.textContent.trim().replace(/\s+/g, ' ').slice(0, 48), font: getComputedStyle(el).fontSize, className: String(el.className || '').slice(0, 50) }))
       .slice(0, 35)
   }));
 
