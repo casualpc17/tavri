@@ -1,15 +1,16 @@
 {
   "name": "tavri",
   "version": "1.0.0",
-  "description": "Сайт-портфолио дизайнера карточек товаров для маркетплейсов",
+  "description": "Product & Brand Design Studio — TAVRI",
   "scripts": {
     "test": "node qa/check.mjs"
   },
   "keywords": [
-    "дизайн",
-    "карточки товаров",
-    "wildberries",
-    "ozon"
+    "product design",
+    "brand identity",
+    "packaging design",
+    "digital design",
+    "TAVRI"
   ],
   "author": "casualpc17",
   "license": "ISC",
