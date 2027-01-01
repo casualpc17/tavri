@@ -12,7 +12,9 @@ const gz   = r => { try { return gzipSync(readFileSync(join(ROOT,r))).length; } 
 const html = read('index.html') || '';
 const cssA = read('assets/css/styles.css') || '';
 const cssB = read('assets/css/styles.v40.additions.css') || '';
-const css  = cssA + '\n' + cssB;
+const cssC = read('assets/css/styles.v41.theme.css') || '';
+const cssD = read('assets/css/styles.v43.type.css') || '';
+const css  = [cssA, cssB, cssC, cssD].join('\n');
 const js   = read('assets/js/app.js') || '';
 
 let pass=0, fail=0, warn=0;
@@ -44,21 +46,21 @@ banned.forEach(([s,l]) => html.toLowerCase().includes(s.toLowerCase()) ? F(l) : 
 ex('index_v39.html') ? F('index_v39.html удалён','файл существует') : P('index_v39.html удалён');
 
 // 3. font-size < 10px
-// Проверяем только styles.v40.additions.css (итоговый слой).
-// styles.css содержит мёртвые классы с 5.5–9px, которые перекрыты additions.css.
-const cssNew = read('assets/css/styles.v40.additions.css') || '';
-const fsPxNew = [...cssNew.matchAll(/font-size:\s*([\d.]+)px/g)].map(m=>parseFloat(m[1]));
-const bad10new = fsPxNew.filter(s=>s<10);
-bad10new.length
-  ? F('font-size < 10px в additions.css', bad10new.length+' значений: '+[...new Set(bad10new)].sort((a,b)=>a-b).join(', '))
-  : P('font-size >= 10px в additions.css');
-// В старом styles.css мёртвые классы всё ещё содержат < 10px — документируем как WARN
-const fsPxOld = [...cssA.matchAll(/font-size:\s*([\d.]+)px/g)].map(m=>parseFloat(m[1]));
-const bad10old = fsPxOld.filter(s=>s<10);
-bad10old.length
-  ? W('font-size < 10px в styles.css (мёртвые классы, перекрыты additions.css)',
-      bad10old.length+' значений: '+[...new Set(bad10old)].sort((a,b)=>a-b).join(', ')+' — удалить при рефакторинге styles.css')
-  : P('font-size >= 10px в styles.css');
+// Все активные надстройки проверяются вместе: styles.v40, v41 и v43.
+const finalCss = [cssB, cssC, cssD].join('\\n');
+const finalFontSizes = [...finalCss.matchAll(/font-size:\\s*([\\d.]+)px/g)].map(m=>parseFloat(m[1]));
+const smallFinal = finalFontSizes.filter(size=>size<10);
+smallFinal.length
+  ? F('font-size < 10px в активных слоях CSS', smallFinal.length+' значений: '+[...new Set(smallFinal)].sort((a,b)=>a-b).join(', '))
+  : P('font-size >= 10px во всех активных слоях CSS');
+// В базовом styles.css остались мелкие legacy-значения. Не объявляем их мёртвыми:
+// часть селекторов не переопределена поздними слоями; нужна визуальная проверка перед чисткой.
+const baseFontSizes = [...cssA.matchAll(/font-size:\\s*([\\d.]+)px/g)].map(m=>parseFloat(m[1]));
+const smallBase = baseFontSizes.filter(size=>size<10);
+smallBase.length
+  ? W('font-size < 10px в базовом styles.css (legacy declarations)',
+      smallBase.length+' значений: '+[...new Set(smallBase)].sort((a,b)=>a-b).join(', ')+' — проверить каскад и мобильную читаемость до удаления')
+  : P('font-size >= 10px в базовом styles.css');
 
 // 4. Дубли id
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]);
@@ -118,8 +120,13 @@ if(jm){
 
 // 14. Внешние URL кроме t.me (игнорируем плейсхолдеры {{...}})
 const extU = [...html.matchAll(/(?:href|src|action)=["'](https?:\/\/[^"']+)/g)].map(m=>m[1]);
-const badExt = extU.filter(u=>!u.startsWith('https://t.me') && !u.includes('{{'));
-badExt.length ? F('Внешние URL кроме t.me', badExt.join(' | ')) : P('Только t.me среди внешних URL (плейсхолдеры {{DOMAIN}} исключены)');
+const allowedExternal = u =>
+  u.startsWith('https://t.me/') ||
+  u.startsWith('https://tavri.mojortop.workers.dev/');
+const badExt = extU.filter(u=>!allowedExternal(u) && !u.includes('{{'));
+badExt.length
+  ? F('Неожиданные внешние URL', badExt.join(' | '))
+  : P('Внешние URL: собственный домен и Telegram (плейсхолдеры исключены)');
 
 // 15. JS: localStorage / cookie / eval
 js.includes('localStorage')||js.includes('sessionStorage') ? F('JS: localStorage/sessionStorage') : P('JS: нет localStorage/sessionStorage');

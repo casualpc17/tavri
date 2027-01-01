@@ -3,9 +3,18 @@
   "version": "1.0.0",
   "description": "Сайт-портфолио дизайнера карточек товаров для маркетплейсов",
   "scripts": {
-    "test": "playwright test"
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node qa/check.mjs && node qa/sync_check.mjs && node qa/build_check.mjs",
+    "qa:sync": "node qa/sync_check.mjs",
+    "preview": "npm run build && npx --yes wrangler@4.177.0 preview",
+    "deploy": "npm run build && npx --yes wrangler@4.177.0 deploy"
   },
-  "keywords": ["дизайн", "карточки товаров", "wildberries", "ozon"],
+  "keywords": [
+    "дизайн",
+    "карточки товаров",
+    "wildberries",
+    "ozon"
+  ],
   "author": "casualpc17",
   "license": "ISC",
   "devDependencies": {

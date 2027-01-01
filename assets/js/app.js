@@ -86,7 +86,7 @@
       mpTabs.forEach((t, i) => {
         const active = i === s.tab;
         t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', String(active));
+        t.setAttribute('aria-pressed', String(active));
       });
     };
 
@@ -145,7 +145,7 @@
 
       tabs.forEach((t, i) => {
         t.classList.toggle('is-active', i === idx);
-        t.setAttribute('aria-selected', String(i === idx));
+        t.setAttribute('aria-pressed', String(i === idx));
       });
     };
 
@@ -196,6 +196,7 @@
   const briefForm   = document.getElementById('brief-form');
   const submitBtn   = document.getElementById('brief-submit');
   const copyBtn     = document.getElementById('brief-copy');
+  const fallbackArea = document.getElementById('brief-fallback');
   const statusEl    = document.getElementById('form-status');
   const briefArea   = document.getElementById('contact-brief');
   const counterEl   = document.getElementById('brief-counter');
@@ -239,27 +240,44 @@
   };
 
   /* Скопировать текст в буфер */
-  const copyToClipboard = (text, onSuccess) => {
+  const revealManualCopy = text => {
+    if (!fallbackArea) {
+      setStatus('Автоматическое копирование недоступно. Откройте Telegram и заполните сообщение вручную.', true);
+      return;
+    }
+    fallbackArea.value = text;
+    fallbackArea.hidden = false;
+    fallbackArea.focus();
+    fallbackArea.select();
+    setStatus('Автоматическое копирование недоступно. Текст выделен — скопируйте его вручную.', true);
+  };
+
+  const copyToClipboard = (text, onSuccess, onFailure) => {
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(onSuccess).catch(() => legacyCopy(text, onSuccess));
+      navigator.clipboard.writeText(text).then(onSuccess).catch(() => legacyCopy(text, onSuccess, onFailure));
     } else {
-      legacyCopy(text, onSuccess);
+      legacyCopy(text, onSuccess, onFailure);
     }
   };
 
-  const legacyCopy = (text, onSuccess) => {
+  const legacyCopy = (text, onSuccess, onFailure) => {
+    let ta;
     try {
-      const ta = document.createElement('textarea');
+      ta = document.createElement('textarea');
       ta.value = text;
       ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0';
       document.body.appendChild(ta);
       ta.focus();
       ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      onSuccess();
+      const copied = document.execCommand('copy');
+      ta.remove();
+      if (copied) onSuccess();
+      else if (onFailure) onFailure();
+      else setStatus('Не удалось скопировать автоматически.', true);
     } catch (e) {
-      setStatus('Не удалось скопировать автоматически. Скопируйте текст вручную из подсказки.', true);
+      ta?.remove();
+      if (onFailure) onFailure();
+      else setStatus('Не удалось скопировать автоматически.', true);
     }
   };
 
@@ -271,8 +289,9 @@
       if (!lastMessage) return;
       copyToClipboard(lastMessage, () => {
         copyBtn.textContent = 'Скопировано ✓';
+        if (fallbackArea) fallbackArea.hidden = true;
         setTimeout(() => { copyBtn.textContent = 'Скопировать текст заявки'; }, 2500);
-      });
+      }, () => revealManualCopy(lastMessage));
     });
   }
 
@@ -280,16 +299,15 @@
   briefForm.addEventListener('submit', event => {
     event.preventDefault();
     clearStatus();
+    if (fallbackArea) fallbackArea.hidden = true;
 
-    /* Honeypot */
+    /* Honeypot: silently ignore automated submissions. */
     const hpField = briefForm.querySelector('input[name="website"]');
     if (hpField && hpField.value) return;
 
-    /* Валидация */
-    const serviceEl = document.getElementById('contact-service');
-    if (serviceEl && !serviceEl.value) {
-      serviceEl.focus();
-      setStatus('Выберите направление из списка.', true);
+    /* Native constraints still work with novalidate when checked explicitly. */
+    if (!briefForm.checkValidity()) {
+      briefForm.reportValidity();
       return;
     }
 
@@ -303,28 +321,32 @@
     lastMessage = buildMessage(name, service, link, deadline, brief);
     const telegramUrl = 'https://t.me/sadnelegal69?text=' + encodeURIComponent(lastMessage);
 
-    /* Блокировка двойной отправки */
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Копирую и открываю Telegram…';
+    /*
+     * Open Telegram synchronously inside the submit gesture.
+     * Waiting for Clipboard API first can lose transient user activation
+     * and cause popup blockers to reject window.open().
+     */
+    const telegramWindow = window.open(telegramUrl, '_blank');
+    if (telegramWindow) telegramWindow.opener = null;
 
-    /* Копировать в буфер ВСЕГДА */
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Готовлю заявку…';
+
     copyToClipboard(lastMessage, () => {
-      /* После копирования — открыть Telegram */
-      const win = window.open(telegramUrl, '_blank', 'noopener,noreferrer');
-      if (win) {
-        win.opener = null;
-        setStatus('Текст заявки скопирован. Telegram открыт — вставьте сообщение (Ctrl+V / ⌘V) и отправьте.', false);
+      if (telegramWindow) {
+        setStatus('Текст заявки скопирован. Telegram открыт — вставьте сообщение и отправьте его.', false);
       } else {
-        setStatus('Текст заявки скопирован в буфер. Telegram не открылся — возможно, заблокированы всплывающие окна. Откройте @sadnelegal69 и вставьте текст.', false);
+        setStatus('Текст заявки скопирован. Браузер заблокировал открытие Telegram — перейдите в @sadnelegal69 и вставьте сообщение.', false);
       }
       if (copyBtn) copyBtn.hidden = false;
+    }, () => {
+      if (copyBtn) copyBtn.hidden = false;
+      revealManualCopy(lastMessage);
     });
 
-    /* Сброс формы через 5 секунд */
     setTimeout(() => {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Открыть Telegram и подготовить сообщение';
-      clearStatus();
       briefForm.reset();
       if (briefArea && counterEl) {
         counterEl.textContent = '0 / 3000';
@@ -332,7 +354,7 @@
       }
       if (copyBtn) copyBtn.hidden = true;
       lastMessage = '';
-    }, 5000);
+    }, 7000);
   });
 
 })();

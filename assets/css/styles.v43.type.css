@@ -129,7 +129,7 @@ p { margin: 0; }
 .brand span { color: var(--brass); }
 .descriptor {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: .18em;
   color: var(--muted);
 }
@@ -478,7 +478,7 @@ p { margin: 0; }
 }
 .price-card.featured::before {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: .14em;
   right: 20px;
   padding: 5px 10px;
@@ -700,6 +700,17 @@ p { margin: 0; }
   margin-top: -10px;
 }
 .form button.button { width: 100%; justify-content: center; letter-spacing: .06em; }
+.form-fallback {
+  width: 100%;
+  min-height: 120px;
+  resize: vertical;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 14px/1.6 var(--sans);
+}
 .form-copy-btn {
   width: 100%;
   justify-content: center;
@@ -1155,7 +1166,7 @@ p { margin: 0; }
 
 @media (max-width: 760px) {
   .identity-brands { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .identity-tab b { font-size: 8px; letter-spacing: .06em; }
+  .identity-tab b { font-size: 10px; letter-spacing: .06em; }
   .identity-nav { width: 38px; height: 38px; font-size: 14px; }
   .identity-nav--prev { left: 6px; }
   .identity-nav--next { right: 6px; }
@@ -1261,7 +1272,7 @@ p { margin: 0; }
 }
 
 @media (max-width: 760px) {
-  .mp-tab b { font-size: 8px; letter-spacing: .06em; }
+  .mp-tab b { font-size: 10px; letter-spacing: .06em; }
   .mp-nav { width: 38px; height: 38px; font-size: 14px; }
   .mp-nav--prev { left: 6px; }
   .mp-nav--next { right: 6px; }
