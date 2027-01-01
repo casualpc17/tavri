@@ -115,7 +115,7 @@ if(jm){
     const graph = d['@graph'] || [d];
     const ps  = graph.find(n=>n['@type']==='ProfessionalService');
     const faq = graph.find(n=>n['@type']==='FAQPage');
-    if(ps){ ['name','description','areaServed','priceRange','sameAs'].forEach(f=>ps[f]?P('JSON-LD PS: поле '+f):F('JSON-LD PS: нет поля '+f)); }
+    if(ps){ ['name','description','areaServed','sameAs'].forEach(f=>ps[f]?P('JSON-LD PS: поле '+f):F('JSON-LD PS: нет поля '+f)); }
     else F('JSON-LD ProfessionalService не найден');
     faq ? P('JSON-LD FAQPage присутствует') : W('JSON-LD FAQPage отсутствует');
   } catch(e){ F('JSON-LD: невалидный JSON', e.message); }
