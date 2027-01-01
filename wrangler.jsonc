@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tavri-portfolio",
+  "compatibility_date": "2027-01-01",
+  "assets": {
+    "directory": ".",
+    "not_found_handling": "404-page",
+    "run_worker_first": false
+  }
+}
