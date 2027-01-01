@@ -82,11 +82,11 @@ try {
 
   await page.locator('[data-order="landing"]').click();
   assert(await page.locator('#builder-service').inputValue() === 'landing', 'Service links preselect the order builder');
-  assert((await page.locator('#estimate-price').innerText()).replace(/\\D/g, '') === '18000', 'Landing estimate updates to 18,000 ₽');
+  assert((await page.locator('#estimate-price').innerText()).replace(/\D/g, '') === '18000', 'Landing estimate updates to 18,000 ₽');
 
   await page.locator('#builder-service').selectOption('series');
   await page.locator('#extra-motion').check();
-  assert((await page.locator('#estimate-price').innerText()).replace(/\\D/g, '') === '9500', 'Motion add-on updates series estimate to 9,500 ₽');
+  assert((await page.locator('#estimate-price').innerText()).replace(/\D/g, '') === '9500', 'Motion add-on updates series estimate to 9,500 ₽');
   await page.locator('#builder-service').selectOption('motion');
   assert(await page.locator('#extra-motion').isDisabled(), 'Motion add-on is disabled when motion is the base service');
   assert(!(await page.locator('#extra-motion').isChecked()), 'Motion add-on does not double-count the base motion service');
