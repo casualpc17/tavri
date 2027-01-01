@@ -232,14 +232,14 @@ for (const page of ['index.html','cards-wb.html','infografika-ozon.html','privac
     ? F(page + ': inline grid columns override mobile layout')
     : P(page + ': pricing grid remains responsive');
 
-  const pageH1 = (source.match(/<h1[\\s>]/gi) || []).length;
+  const pageH1 = (source.match(/<h1[\s>]/gi) || []).length;
   pageH1 === 1 ? P(page + ': exactly one H1') : F(page + ': expected one H1, found ' + pageH1);
 
-  const pageIds = [...source.matchAll(/\\bid=["']([^"']+)["']/g)].map(m => m[1]);
+  const pageIds = [...source.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
   const pageDupes = [...new Set(pageIds.filter((id, i) => pageIds.indexOf(id) !== i))];
   pageDupes.length ? F(page + ': duplicate IDs', pageDupes.join(', ')) : P(page + ': unique IDs');
 
-  const pageRefs = [...source.matchAll(/(?:src|href)=["'](?!https?:\\/\\/|#|mailto:|tel:)([^"']+)["']/g)]
+  const pageRefs = [...source.matchAll(/(?:src|href)=["'](?!https?:\/\/|#|mailto:|tel:)([^"']+)["']/g)]
     .map(m => m[1].split('?')[0].split('#')[0])
     .filter(r => r && !r.startsWith('//'));
   const pageMissing = [...new Set(pageRefs.filter(r => !ex(r)))];
