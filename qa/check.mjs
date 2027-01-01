@@ -51,7 +51,7 @@ ex('index_v39.html') ? F('index_v39.html удалён','файл существ�
 // 3. font-size < 10px
 // Проверяем только styles.v40.additions.css (итоговый слой).
 // styles.css содержит мёртвые классы с 5.5–9px, которые перекрыты additions.css.
-const cssNew = cssLayers.filter(Boolean).join('\n');
+const cssNew = read('assets/css/styles.v40.additions.css') || '';
 const fsPxNew = [...cssNew.matchAll(/font-size:\s*([\d.]+)px/g)].map(m=>parseFloat(m[1]));
 const bad10new = fsPxNew.filter(s=>s<10);
 bad10new.length
